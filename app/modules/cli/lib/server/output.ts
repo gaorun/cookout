@@ -1,4 +1,4 @@
-import { Array as Arr, Console, Context, Effect, Predicate, Schema, String as Str } from "effect";
+import { Array as Arr, Console, Context, Effect, Option, Predicate, Schema, String as Str } from "effect";
 import type { Call, CallFailure } from "./adapters/sdk.ts";
 import { CliOutput, Flag, GlobalFlag } from "effect/cli";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
@@ -71,14 +71,11 @@ function withOutputFormat(args: readonly string[]) {
 const isErrorLine = Schema.is(Schema.Struct({ error: Schema.Struct({ code: Schema.String, message: Schema.String }) }));
 const isWarningLine = Schema.is(Schema.Struct({ warning: Schema.String }));
 
-function textOf(line: Readonly<Record<string, unknown>>): Effect.Effect<string> {
-  if (isErrorLine(line)) {
-    return Effect.succeed(`Error: ${line.error.message} (${line.error.code})`);
-  }
-  if (isWarningLine(line)) {
-    return Effect.succeed(`Warning: ${line.warning}`);
-  }
-  return Effect.orDie(toLine(line));
+function textOf(line: Readonly<Record<string, unknown>>): Option.Option<string> {
+  return Option.orElse(
+    Option.map(Option.liftPredicate(line, isErrorLine), ({ error }) => `Error: ${error.message} (${error.code})`),
+    () => Option.map(Option.liftPredicate(line, isWarningLine), ({ warning }) => `Warning: ${warning}`),
+  );
 }
 
 function printLine(line: Readonly<Record<string, unknown>>): Effect.Effect<void> {
@@ -88,11 +85,11 @@ function printLine(line: Readonly<Record<string, unknown>>): Effect.Effect<void>
 function printErrorLine(line: Readonly<Record<string, unknown>>): Effect.Effect<void> {
   return Effect.gen(function* printStderrLine() {
     const format = yield* ErrorFormat;
-    if (format === "text") {
-      const text = yield* textOf(line);
-      return yield* Console.error(text);
-    }
-    return yield* toLine(line).pipe(Effect.orDie, Effect.flatMap(Console.error));
+    const text = Option.filter(textOf(line), () => format === "text");
+    return yield* Option.match(text, {
+      onNone: () => toLine(line).pipe(Effect.orDie, Effect.flatMap(Console.error)),
+      onSome: Console.error,
+    });
   });
 }
 
