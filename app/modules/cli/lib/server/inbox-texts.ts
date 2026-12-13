@@ -19,7 +19,7 @@ function alertLine(alert: InboxAlert): string {
   if ("agent" in alert) {
     return `@${alert.agent} went offline: ${alert.offlineReason} (alert ${String(alert.id)})`;
   }
-  return `A login alert (alert ${String(alert.id)})`;
+  return `Login alert: ${alert.login.kind} (alert ${String(alert.id)})`;
 }
 
 function inboxLines(inbox: Inbox): readonly string[] {

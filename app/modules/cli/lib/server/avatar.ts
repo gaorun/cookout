@@ -1,7 +1,7 @@
 import { Argument, Command, Flag } from "effect/cli";
 import { Effect, FileSystem, Option } from "effect";
 import { avatarLimits, avatarTooLargeRefusal } from "../../../avatars/index.ts";
-import { printLine, refused, stillJson } from "./output.ts";
+import { printStillJsonLine, refused } from "./output.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import { callServer } from "./adapters/sdk.ts";
@@ -57,7 +57,7 @@ const avatarSetCommand = Command.make(
   ({ agent, file }) =>
     Effect.matchEffect(setAvatar(file, agent), {
       onFailure: refused,
-      onSuccess: (line) => printLine({ line, text: stillJson }),
+      onSuccess: printStillJsonLine,
     }),
 ).pipe(
   Command.withDescription(

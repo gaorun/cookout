@@ -1,4 +1,4 @@
-import { Array as Arr, Console, Context, Effect, Option, Predicate, Schema, String as Str } from "effect";
+import { Array as Arr, Console, Context, Effect, Function, Option, Predicate, Schema, String as Str } from "effect";
 import type { Call, CallFailure } from "./adapters/sdk.ts";
 import { CliOutput, Flag, GlobalFlag } from "effect/cli";
 import { printJsonLine, printText } from "./output-lines.ts";
@@ -33,9 +33,11 @@ const StderrTerminal = Context.Reference<boolean>("cookout/cli/StderrTerminal", 
 
 const StdoutTerminal = Context.Reference<boolean>("cookout/cli/StdoutTerminal", { defaultValue: () => false });
 
-const ErrorFormat = Context.Reference<OutputFormat>("cookout/cli/ErrorFormat", { defaultValue: () => "json" });
+const jsonByDefault = Function.constant<OutputFormat>("json");
 
-const ResultFormat = Context.Reference<OutputFormat>("cookout/cli/ResultFormat", { defaultValue: () => "json" });
+const ErrorFormat = Context.Reference<OutputFormat>("cookout/cli/ErrorFormat", { defaultValue: jsonByDefault });
+
+const ResultFormat = Context.Reference<OutputFormat>("cookout/cli/ResultFormat", { defaultValue: jsonByDefault });
 
 type TextForm<Value> = (value: Value) => string;
 
@@ -96,9 +98,7 @@ interface Printed<Value> {
   readonly value: Value;
 }
 
-function stillJson(): string {
-  return "";
-}
+const stillJson: TextForm<unknown> = String;
 
 function inResultFormat<Value>({ json, text, value }: Printed<Value>): Effect.Effect<void> {
   return Effect.flatMap(ResultFormat, (format) => {
@@ -111,6 +111,10 @@ function inResultFormat<Value>({ json, text, value }: Printed<Value>): Effect.Ef
 
 function printLine<Line>({ line, text }: { readonly line: Line; readonly text: TextForm<Line> }): Effect.Effect<void> {
   return inResultFormat({ json: printJsonLine(line), text, value: line });
+}
+
+function printStillJsonLine(line: unknown): Effect.Effect<void> {
+  return printLine({ line, text: stillJson });
 }
 
 function printLines<Line>({
@@ -220,6 +224,7 @@ export {
   printErrorLine,
   printLine,
   printLines,
+  printStillJsonLine,
   printWarning,
   stillJson,
   refused,

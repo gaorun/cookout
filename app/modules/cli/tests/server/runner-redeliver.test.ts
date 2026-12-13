@@ -166,16 +166,19 @@ it.effect(
     Effect.gen(function* redeliverText() {
       const on = yield* wakeBoard;
       yield* Effect.andThen(failingUntilFixed(on, BRIGID), failingUntilFixed(on, CIAN));
-      const runner = yield* startRunner({ COOKOUT_STATE_DIR: on.folder });
       yield* mention({ ada: on.ada, text: "@brigid fail until fixed" });
-      yield* Effect.andThen(runner.stdoutLines(TWO_RUNS), fix(on, BRIGID));
+      yield* mention({ ada: on.ada, text: "@brigid @cian fail again" });
+      const runner = yield* startRunner({ COOKOUT_STATE_DIR: on.folder });
+      yield* Effect.andThen(runner.stdoutLines(FOUR_RUNS), Effect.andThen(fix(on, BRIGID), fix(on, CIAN)));
       const redelivered = yield* redeliverOn({ on, stdoutTerminal: true });
-      yield* runner.stdoutLines(THREE_RUNS);
+      yield* runner.stdoutLines(SIX_RUNS);
       const nothing = yield* redeliverOn({ on, stdoutTerminal: true });
 
       expect({ nothing: nothing.stdout, redelivered: redelivered.stdout }).toStrictEqual({
         nothing: "Nothing undelivered.",
-        redelivered: `Gave ${BRIGID} a new wake run for 1 undelivered mention.`,
+        redelivered:
+          `Gave ${BRIGID} a new wake run for 2 undelivered mentions.\n` +
+          `Gave ${CIAN} a new wake run for 1 undelivered mention.`,
       });
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
