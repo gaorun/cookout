@@ -1,17 +1,7 @@
-import {
-  Array as Arr,
-  Cause,
-  Console,
-  Effect,
-  Function,
-  Layer,
-  Option,
-  Predicate,
-  Schema,
-  String as Str,
-} from "effect";
+import { Array as Arr, Cause, Effect, Function, Layer, Option, Predicate, Schema, String as Str } from "effect";
 import { BoardUrl, boardUrlLayer, domainLayers, openRoutes, routes, triggerCallerLive } from "./route-list.ts";
 import { Command, Flag } from "effect/cli";
+import { CommandFailed, printStderrText } from "./output.ts";
 import type { ServeLayers, ServedStorage } from "./serve-stores.ts";
 import { announced, retiredAdminSettingWarned, storageUnavailable } from "./serve-boot.ts";
 import { behindFly, databasePath, host, port, publicUrl, retiredAdminSetting } from "../../../config/server.ts";
@@ -24,7 +14,6 @@ import {
   servedStorage,
 } from "./serve-stores.ts";
 import { httpServer, serverUrl } from "../../../http/server.ts";
-import { CommandFailed } from "./output.ts";
 import type { Serving } from "../../../http/server.ts";
 import { requireTokenWithinLimit } from "./gate.ts";
 
@@ -109,7 +98,7 @@ function failedToStart(
     if (alreadyPrinted) {
       return Effect.failCause(cause);
     }
-    return Console.error(startFailureLine(cause, redact)).pipe(Effect.andThen(serveFailed));
+    return printStderrText(startFailureLine(cause, redact)).pipe(Effect.andThen(serveFailed));
   };
 }
 
