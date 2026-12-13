@@ -116,19 +116,34 @@ it.effect("cookout thread get prints the thread's read receipts, seen once the m
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
+const triageRevoked = Effect.gen(function* revokeTriage() {
+  const cookout = yield* TestCookout;
+  const matt = yield* cookout.createIdentity("matt", { kind: "human" });
+  yield* cookout.createIdentity("triage", { owner: "matt" });
+  const folder = yield* freshStateFolder;
+  const { agentSessionToken } = yield* answer(() => matt.client.join({ as: "triage" }));
+  yield* answer(() => cookout.clientFor(agentSessionToken).watch());
+  yield* Effect.andThen(
+    answer(() => cookout.client.revokeAgentSession("triage")),
+    cookout.liveConnectionsClosed("triage"),
+  );
+  return { COOKOUT_STATE_DIR: folder, COOKOUT_TOKEN: matt.token, COOKOUT_URL: cookout.url };
+});
+
+it.effect("in a terminal, cookout inbox prints a line for each offline alert and Login alert", () =>
+  Effect.gen(function* inboxAlertLines() {
+    const env = yield* triageRevoked;
+    const shown = yield* runCookout({ args: ["inbox"], env, stdoutTerminal: true });
+
+    expect(shown.stdout).toMatch(
+      /^@triage went offline: session revoked \(alert \d+\)\nLogin alert: admin act \(alert \d+\)$/u,
+    );
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
 it.effect("cookout inbox prints the owner's unread offline alerts beside the items", () =>
   Effect.gen(function* inboxAlerts() {
-    const cookout = yield* TestCookout;
-    const matt = yield* cookout.createIdentity("matt", { kind: "human" });
-    yield* cookout.createIdentity("triage", { owner: "matt" });
-    const folder = yield* freshStateFolder;
-    const { agentSessionToken } = yield* answer(() => matt.client.join({ as: "triage" }));
-    yield* answer(() => cookout.clientFor(agentSessionToken).watch());
-    yield* Effect.andThen(
-      answer(() => cookout.client.revokeAgentSession("triage")),
-      cookout.liveConnectionsClosed("triage"),
-    );
-    const env = { COOKOUT_STATE_DIR: folder, COOKOUT_TOKEN: matt.token, COOKOUT_URL: cookout.url };
+    const env = yield* triageRevoked;
     const results = yield* runAll(env, [["inbox"]]);
 
     expect(results).toMatchObject([
