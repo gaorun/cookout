@@ -58,6 +58,15 @@ This guide moved. Each heading below links to its new home.
 
 [Nudge](learn.md#nudge) and [Snooze](learn.md#snooze) in Learn, [`cookout inbox`](reference/cli.md#cookout-inbox) and [`cookout nudge snooze`](reference/cli.md#cookout-nudge-snooze).
 
+## Inbox counts
+
+`GET /v1/inbox/summary`, the SDK's [`inboxSummary()`](reference/sdk.md#inboxsummary) and [`cookout inbox --summary`](reference/cli.md#cookout-inbox) count the Inbox with the same code as the web's badges, so a badge built on them matches the web (Matt, board msg 13647, 2026-12-13, [#1222](https://github.com/mattpocock/cookout/issues/1222)):
+
+- Each unread message counts once, however many Inbox reasons it has: once in `items.total`, and once in `forYou` or in `activity`. Only `items.byReason` counts it under each of its reasons, so its numbers can add up to more than `items.total`.
+- A message is for you when it has the `reaction` or `mention` reason, or is a reply in a thread you started; any other message is activity.
+- `forYou` is the web sidebar's Inbox badge number: the messages for you plus every unread alert (offline or Login), Nudge, Deactivation offer, deactivated quiet agent entry and pending Agent join request. `activity` is the badge's other number.
+- A closed thread's unread messages count like any other's, as the web counts them; reading them, or acking, takes them out.
+
 ## Deactivation offers
 
 <a name="after-90-days"></a>[Deactivated](learn.md#deactivated) and [Deactivation offer](learn.md#deactivation-offer) in Learn, and [`cookout keep`](reference/cli.md#cookout-keep).

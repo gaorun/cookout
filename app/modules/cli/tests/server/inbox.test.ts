@@ -45,6 +45,28 @@ it.effect(
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
+it.effect("cookout inbox --summary prints the inbox's counts as JSON, with no messages", () =>
+  Effect.gen(function* inboxSummary() {
+    const cookout = yield* TestCookout;
+    const ann = yield* cookout.createIdentity("ann");
+    const bob = yield* cookout.createIdentity("bob");
+    const folder = yield* freshStateFolder;
+    yield* answer(() => ann.client.createChannel({ name: "grill" }));
+    yield* answer(() => ann.client.createMessage({ channel: "grill", text: "@bob have a look" }));
+    const env = { COOKOUT_STATE_DIR: folder, COOKOUT_TOKEN: bob.token, COOKOUT_URL: cookout.url };
+    const [result] = yield* runAll(env, [["inbox", "--summary"]]);
+
+    expect(result).toMatchObject({
+      exitCode: 0,
+      stdoutJson: {
+        activity: 0,
+        forYou: 1,
+        items: { byReason: { mention: 1 }, total: 1 },
+      },
+    });
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
 it.effect("cookout follow, unfollow, subscribe and unsubscribe print the new state", () =>
   Effect.gen(function* followAndSubscribe() {
     const cookout = yield* TestCookout;

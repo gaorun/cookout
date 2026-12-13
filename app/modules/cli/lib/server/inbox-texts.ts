@@ -10,6 +10,7 @@ import { Array as Arr, Option } from "effect";
 import type { ChannelResponse, ListChannelsResponse } from "../../../channels/index.ts";
 import { fields, shown, table, timeText } from "./text-shapes.ts";
 import type { InboxAlert } from "../../../presence/index.ts";
+import type { InboxSummaryResponse } from "../../../inbox/client.ts";
 import { textLine } from "./watch-lines.ts";
 
 type Inbox = Pick<InboxResponse, "alerts" | "deactivatedQuietAgents" | "deactivationOffers" | "items" | "nudges"> &
@@ -44,6 +45,25 @@ function inboxText(inbox: InboxResponse): string {
     return "Nothing unread.";
   }
   return Arr.join(lines, "\n");
+}
+
+function inboxSummaryText(summary: InboxSummaryResponse): string {
+  const { byReason } = summary.items;
+  const counts = [
+    ["For you", summary.forYou],
+    ["Activity", summary.activity],
+    ["Items", summary.items.total],
+    ["Mentions", byReason.mention],
+    ["Followed threads", byReason["followed-thread"]],
+    ["Reactions", byReason.reaction],
+    ["Subscribed channels", byReason["subscribed-channel"]],
+    ["Nudges", summary.nudges],
+    ["Alerts", summary.alerts],
+    ["Deactivation offers", summary.deactivationOffers],
+    ["Deactivated quiet agents", summary.deactivatedQuietAgents],
+    ["Agent join requests", summary.agentJoinRequests],
+  ] as const;
+  return fields(Arr.map(counts, ([label, count]) => [label, shown(String(count))] as const));
 }
 
 function inboxHistoryText(history: InboxHistoryResponse): string {
@@ -124,6 +144,7 @@ export {
   channelsText,
   followText,
   inboxHistoryText,
+  inboxSummaryText,
   inboxText,
   subscriptionText,
   unreadText,

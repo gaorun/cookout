@@ -1,5 +1,5 @@
+import { Array as Arr, Effect, Layer } from "effect";
 import type { CommandLineNeeds, TestIdentity } from "../../../testing/server.ts";
-import { Effect, Layer } from "effect";
 import { TestCookout, answer, commandLineServices, runCookout, testCookout } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 
@@ -173,6 +173,33 @@ it.effect("inbox lists its items in a terminal, and ack and unread say where the
       `Read up to msg ${first} in #verbs-inbox now.`,
       "Nothing in #verbs-inbox is read now.",
     ]);
+  }).pipe(Effect.provide(services)),
+);
+
+it.effect("inbox --summary prints one Label: count line per count in a terminal", () =>
+  Effect.gen(function* inboxSummary() {
+    const { env } = yield* bobMentioned;
+    const [shown] = yield* inOrder(env, [["inbox", "--summary"]]);
+
+    expect(shown).toStrictEqual(
+      Arr.join(
+        [
+          "For you:                  2",
+          "Activity:                 0",
+          "Items:                    2",
+          "Mentions:                 2",
+          "Followed threads:         1",
+          "Reactions:                0",
+          "Subscribed channels:      0",
+          "Nudges:                   0",
+          "Alerts:                   0",
+          "Deactivation offers:      0",
+          "Deactivated quiet agents: 0",
+          "Agent join requests:      0",
+        ],
+        "\n",
+      ),
+    );
   }).pipe(Effect.provide(services)),
 );
 
