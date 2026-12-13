@@ -1,5 +1,13 @@
 import { Argument, Command, Flag } from "effect/cli";
-import { ackedText, followText, inboxHistoryText, inboxText, subscriptionText, unreadText } from "./inbox-texts.ts";
+import {
+  ackedText,
+  followText,
+  inboxHistoryText,
+  inboxSummaryText,
+  inboxText,
+  subscriptionText,
+  unreadText,
+} from "./inbox-texts.ts";
 import { beforeFlag, channelArgument, limitFlag, messageIdArgument, pageQuery } from "./message-command.ts";
 import { answer } from "./output.ts";
 import { reactionsText } from "./message-texts.ts";
@@ -9,14 +17,26 @@ const historyFlag = Flag.Boolean("history").pipe(
   Flag.withDescription("List the inbox history instead: read and unread items, newest first, a page at a time."),
 );
 
-const inboxCommand = Command.make("inbox", { before: beforeFlag, history: historyFlag, limit: limitFlag }, (flags) => {
+const summaryFlag = Flag.Boolean("summary").pipe(
+  Flag.withDefault(false),
+  Flag.withDescription(
+    "Print the inbox's counts instead, with no messages: For you (the web's Inbox badge), activity, items by reason and each notice.",
+  ),
+);
+
+const inboxFlags = { before: beforeFlag, history: historyFlag, limit: limitFlag, summary: summaryFlag };
+
+const inboxCommand = Command.make("inbox", inboxFlags, (flags) => {
+  if (flags.summary) {
+    return answer({ call: (client) => client.inboxSummary(), text: inboxSummaryText });
+  }
   if (flags.history) {
     return answer({ call: (client) => client.inboxHistory(pageQuery(flags)), text: inboxHistoryText });
   }
   return answer({ call: (client) => client.inbox(), text: inboxText });
 }).pipe(
   Command.withDescription(
-    "List what this identity hasn't read, oldest first, each with why it is there. Changes nothing: ack clears items. With --history, --before and --limit page through it.",
+    "List what this identity hasn't read, oldest first, each with why it is there. Changes nothing: ack clears items. With --history, --before and --limit page through it; --summary prints only the counts.",
   ),
 );
 
