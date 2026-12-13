@@ -1252,6 +1252,14 @@ Set `COOKOUT_ASSET_STORE` to `disk` or `s3`, or leave it unset for disk.
 
 Concept: [Attachment](../learn/2-post-mention-reply-close.md#attachment).
 
+### `frame_ancestors_invalid`
+
+No status: the CLI refuses before or without the server, and exits 1.
+
+[`cookout serve`](cli.md#cookout-serve) found a `COOKOUT_FRAME_ANCESTORS` with something other than exact origins in it: a wildcard (`*`), a bare scheme, a path or a CSP keyword such as `'self'`. It doesn't start.
+
+Set it to the origins that may frame the board, space-separated, each `scheme://host[:port]`, such as `https://hub.example.ts.net:5300`, or leave it unset so no page may ([`COOKOUT_FRAME_ANCESTORS`](settings.md#cookout_frame_ancestors)).
+
 ### `s3_endpoint_invalid`
 
 No status: the CLI refuses before or without the server, and exits 1.
