@@ -57,17 +57,23 @@ function allChannelsFormat(json: boolean): Effect.Effect<Format> {
   return Effect.map(ResultFormat, (format) => formatOf(json || format === "json"));
 }
 
+interface Printing {
+  readonly format: Format;
+  readonly printing: (opened: ClientWithAgentSessionState) => Effect.Effect<void, CallFailure>;
+}
+
+function printingFor({ all, json, stop }: WatchRequest): Effect.Effect<Printing> {
+  if (!all) {
+    const format = formatOf(json);
+    return Effect.succeed({ format, printing: printItems({ format, stop }) });
+  }
+  return Effect.map(allChannelsFormat(json), (format) => ({ format, printing: printAllChannels({ format, stop }) }));
+}
+
 function watch({ all, json, stop }: WatchRequest): Effect.Effect<void, CommandFailed, AgentSessionStateNeeds> {
   return Effect.gen(function* watchInFormat() {
-    if (!all) {
-      const watching = { format: formatOf(json), stop };
-      return yield* Effect.matchEffect(withClient(printItems(watching)), {
-        onFailure: stopped(watching.format),
-        onSuccess: () => Effect.void,
-      });
-    }
-    const format = yield* allChannelsFormat(json);
-    return yield* Effect.matchEffect(withClient(printAllChannels({ format, stop })), {
+    const { format, printing } = yield* printingFor({ all, json, stop });
+    return yield* Effect.matchEffect(withClient(printing), {
       onFailure: stopped(format),
       onSuccess: () => Effect.void,
     });
