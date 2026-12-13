@@ -162,6 +162,7 @@ it.effect("inbox lists its items in a terminal, and ack and unread say where the
       ["ack", reply],
       ["ack", second],
       ["unread", second],
+      ["unread", first],
     ]);
 
     expect(shown).toStrictEqual([
@@ -170,6 +171,7 @@ it.effect("inbox lists its items in a terminal, and ack and unread say where the
       `Read up to msg ${reply} in thread ${first} of #verbs-inbox.`,
       `Read up to msg ${second} in #verbs-inbox.`,
       `Read up to msg ${first} in #verbs-inbox now.`,
+      "Nothing in #verbs-inbox is read now.",
     ]);
   }).pipe(Effect.provide(services)),
 );
