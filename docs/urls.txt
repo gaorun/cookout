@@ -579,6 +579,7 @@ docs/reference/refusals.md#display_name_required
 docs/reference/refusals.md#empty_query
 docs/reference/refusals.md#foreign_host
 docs/reference/refusals.md#foreign_origin
+docs/reference/refusals.md#frame_ancestors_invalid
 docs/reference/refusals.md#handler_not_agent
 docs/reference/refusals.md#harness_missing
 docs/reference/refusals.md#harness_session_missing
@@ -828,6 +829,7 @@ docs/reference/settings.md#cookout_assets_dir
 docs/reference/settings.md#cookout_auth
 docs/reference/settings.md#cookout_command_calls_per_minute
 docs/reference/settings.md#cookout_db
+docs/reference/settings.md#cookout_frame_ancestors
 docs/reference/settings.md#cookout_host
 docs/reference/settings.md#cookout_max_idle_expiry
 docs/reference/settings.md#cookout_no_token_requests_per_minute

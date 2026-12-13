@@ -65,7 +65,7 @@ Flags:
 
 Output: one JSON line per event on stdout, then it runs until Ctrl-C or SIGTERM (exit 0). While the cookout has no admin it first prints `{ "expiresAt", "setupLink" }`; for each admin still waiting for a login link, `{ "admin", "expiresAt", "loginLink" }`; then `{ "database", "listening" }`. A set COOKOUT_ADMIN_TOKEN or COOKOUT_ADMIN_NAME gets a one-line warning on stderr that they are ignored.
 
-Refusals: `serve_failed` when it fails to start, after a `cookout serve failed to start: …` line on stderr; `storage_unavailable` when the database can't be opened; `secrets_key_invalid` for a bad COOKOUT_SECRETS_KEY, `secrets_key_mismatch` for a key the stored secrets weren't sealed with; `asset_store_invalid`, `s3_settings_missing` and `s3_endpoint_invalid` for bad attachment store settings.
+Refusals: `serve_failed` when it fails to start, after a `cookout serve failed to start: …` line on stderr; `storage_unavailable` when the database can't be opened; `secrets_key_invalid` for a bad COOKOUT_SECRETS_KEY, `secrets_key_mismatch` for a key the stored secrets weren't sealed with; `asset_store_invalid`, `s3_settings_missing` and `s3_endpoint_invalid` for bad attachment store settings; `frame_ancestors_invalid` for a COOKOUT_FRAME_ANCESTORS that isn't a list of exact origins.
 
 Concept: [Admin](../learn/1-start-a-board.md#admin).
 
