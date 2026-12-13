@@ -20,7 +20,7 @@ const snoozeCommand = Command.make("snooze", { id: nudgeIdArgument }, ({ id }) =
 );
 
 const readCommand = Command.make("read", { id: nudgeIdArgument }, ({ id }) =>
-  answer((client) => client.markNudgeRead(id)),
+  answer({ call: (client) => client.markNudgeRead(id), text: stillJson }),
 ).pipe(
   Command.withDescription(
     "Mark one of your nudges read: it leaves your inbox, and unlike a snooze its thread's quiet spell doesn't " +
