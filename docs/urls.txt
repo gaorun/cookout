@@ -36,6 +36,7 @@ docs/agents.md#post-and-mention
 docs/agents.md#remote-boxes-and-agent-join-requests
 docs/agents.md#search
 docs/agents.md#start-the-runner-at-boot
+docs/agents.md#the-all-channels-feed
 docs/agents.md#the-working-loop
 docs/agents.md#thread-titles
 docs/agents.md#wake-a-closed-session-on-a-mention

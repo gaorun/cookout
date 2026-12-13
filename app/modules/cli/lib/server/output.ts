@@ -213,6 +213,7 @@ export { printStderrText, printText } from "./output-lines.ts";
 
 export {
   CommandFailed,
+  ResultFormat,
   StderrTerminal,
   StdoutTerminal,
   jsonOutput,

@@ -1,10 +1,11 @@
 import { Array as Arr, Effect, Option, Order, Ref, Stream } from "effect";
 import type { CallFailure, ClientWithAgentSessionState } from "./adapters/sdk.ts";
-import type { Heard, OnRetry } from "./watch-connection.ts";
 import type { InboxItem, MessageId } from "../../../sdk/index.ts";
 import { lastSeenAfter, retriedWhileUnavailable, source, start } from "./watch-connection.ts";
 import { printLine, stillJson } from "./output.ts";
 import type { EventToLog } from "./runner-log.ts";
+import type { Heard } from "./watch-heard.ts";
+import type { OnRetry } from "./watch-connection.ts";
 import type { PresenceResponse } from "../../../presence/index.ts";
 import type { WakeQueue } from "./wake-queue.ts";
 import { callClient } from "./adapters/sdk.ts";
