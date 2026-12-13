@@ -17,6 +17,7 @@ import { announced, retiredAdminSettingWarned, storageUnavailable } from "./serv
 import { behindFly, databasePath, host, port, publicUrl, retiredAdminSetting } from "../../../config/server.ts";
 import {
   chosenAssetStore,
+  frameAncestorsOrRefuse,
   otherSecretsKey,
   secretsCipherOrRefuse,
   secretsSealed,
@@ -120,12 +121,14 @@ const startOn = Effect.fnUntraced(function* startOnStorage(
   const cipher = yield* secretsCipherOrRefuse;
   yield* Effect.flatMap(Effect.orDie(retiredAdminSetting), retiredAdminSettingWarned);
   const onFly = yield* behindFly;
+  const frameAncestors = yield* frameAncestorsOrRefuse;
   const assets = yield* chosenAssetStore(path);
   const stores = Layer.merge(layers.storage({ cipher, setting: served.setting }), assets);
   const server = cookoutServer({
     ...listen,
     ...webFolderOf(layers),
     behindFly: onFly,
+    frameAncestors,
   });
   const services = yield* Layer.build(Layer.provideMerge(server, stores).pipe(Layer.provide(triggerCallerLive))).pipe(
     Effect.catchTags({
