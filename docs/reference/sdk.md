@@ -697,7 +697,8 @@ Concepts: [Channel](../learn/2-post-mention-reply-close.md#channel).
 - `CreateChannelRequest`: the body of `createChannel`.
 - `UpdateChannelRequest`: the body of `updateChannel`, `{ description }`, where `null` clears it.
 - `ChannelResponse`: the answer of `createChannel`, `getChannel`, `updateChannel`, `deleteChannel` and `restoreChannel`.
-- `ListChannelsResponse`: the answer of `listChannels` and `listSubscribedChannels`, sorted by name: each a `ListedChannel`, a `Channel` with `subscribed`.
+- `ListedChannel`: a `Channel` in a list, with `subscribed`: whether the caller subscribes to it (never an agent).
+- `ListChannelsResponse`: the answer of `listChannels` and `listSubscribedChannels`, sorted by name, each a `ListedChannel`.
 - `SubscriptionResponse`: the answer of `subscribe` and `unsubscribe`.
 
 ### Messages and threads
