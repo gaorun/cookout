@@ -235,12 +235,7 @@ export {
   inboxRows,
   inboxThreadsWithNews,
 } from "./lib/inbox-levels-selectors.ts";
-export {
-  NO_COUNTS,
-  type ThreadNews,
-  type UnreadCounts,
-  type UnreadWhy,
-} from "./lib/inbox-levels.ts";
+export { NO_COUNTS, type ThreadNews, type UnreadCounts, type UnreadWhy } from "../inbox-counts/index.ts";
 export { type InboxRow, rowKey, rowsOf } from "./lib/inbox-rows.ts";
 export { calledTrigger } from "./lib/triggers-slice.ts";
 export {
