@@ -753,7 +753,8 @@ Concepts: [Inbox](../learn.md#inbox), [Inbox reason](../learn.md#inbox-reason), 
 - `InboxAlert`: an `OfflineAlert` or a `LoginAlert`.
 - `InboxHistoryQuery`: the query of `inboxHistory`: `before` and `limit`.
 - `InboxHistoryResponse`: the answer of `inboxHistory`, newest first.
-- `InboxSummaryResponse`: the answer of `inboxSummary`; `InboxItemCounts` is its `items`.
+- `InboxSummaryResponse`: the answer of `inboxSummary`: `forYou`, `activity` and one count per list.
+- `InboxItemCounts`: the `items` of `InboxSummaryResponse`: their `total` and a count `byReason`.
 - `InboxHistoryItem`: an item in the history, with `read`.
 - `InboxHistoryNudge`: a Nudge in the history, with `read`.
 - `AckRequest`: the body of `ack`.
