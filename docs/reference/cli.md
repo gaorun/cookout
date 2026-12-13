@@ -1329,6 +1329,20 @@ Refusals: `usage` when the argument is not a deactivation offer ID; `deactivatio
 
 Concept: [Deactivation offer](../learn.md#deactivation-offer).
 
+### `cookout nudge read`
+
+Mark one of your nudges read: it leaves your inbox, and unlike a snooze its thread's quiet spell doesn't restart. Prints the nudge, now read.
+
+```sh
+cookout nudge read [flags] <nudge-id>
+```
+
+Output: prints `{ nudge }`: the nudge's `id`, `kind`, `text`, `raisedAt`, `channel` and `parent`, with `read: true`.
+
+Refusals: `usage` when the argument is not a nudge ID; `nudge_not_found` when you have no nudge with that ID.
+
+Concept: [Nudge](../learn.md#nudge).
+
 ### `cookout nudge snooze`
 
 Snooze one of your nudges: it turns read, and its thread's quiet spell restarts now, so the next nudge is a first one 3 days on, unless someone posts in it first. Prints the nudge, now read.
