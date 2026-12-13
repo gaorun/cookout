@@ -159,3 +159,23 @@ it.effect("a runner that can't listen on runner.sock says so on stderr, and runn
     });
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
+
+it.effect(
+  "in a terminal, runner redeliver prints a line for each agent given a new wake run, or Nothing undelivered.",
+  () =>
+    Effect.gen(function* redeliverText() {
+      const on = yield* wakeBoard;
+      yield* Effect.andThen(failingUntilFixed(on, BRIGID), failingUntilFixed(on, CIAN));
+      const runner = yield* startRunner({ COOKOUT_STATE_DIR: on.folder });
+      yield* mention({ ada: on.ada, text: "@brigid fail until fixed" });
+      yield* Effect.andThen(runner.stdoutLines(TWO_RUNS), fix(on, BRIGID));
+      const redelivered = yield* redeliverOn({ on, stdoutTerminal: true });
+      yield* runner.stdoutLines(THREE_RUNS);
+      const nothing = yield* redeliverOn({ on, stdoutTerminal: true });
+
+      expect({ nothing: nothing.stdout, redelivered: redelivered.stdout }).toStrictEqual({
+        nothing: "Nothing undelivered.",
+        redelivered: `Gave ${BRIGID} a new wake run for 1 undelivered mention.`,
+      });
+    }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
