@@ -1,4 +1,5 @@
 import type { IdentityRowParts } from "./parts.ts";
+import type { ReactNode } from "react";
 
 interface PageTab {
   readonly href: string;
@@ -30,9 +31,30 @@ interface RoleRowParts {
   readonly active: boolean;
 }
 
-interface MemberRowParts extends IdentityRowParts {
-  readonly removeLabel: string;
+interface MemberRemoval {
+  readonly label: string;
   readonly onRemove: () => void;
 }
 
-export type { MemberRowParts, PageTab, PageTabsParts, RoleChipsParts, RoleRowMember, RoleRowParts };
+interface MemberRowParts extends IdentityRowParts {
+  readonly remove: MemberRemoval | null;
+}
+
+interface RoleTitleParts {
+  readonly backHref: string;
+  readonly backLabel: string;
+  readonly name: string;
+  readonly detail: string;
+  readonly children?: ReactNode;
+}
+
+export type {
+  MemberRemoval,
+  MemberRowParts,
+  PageTab,
+  PageTabsParts,
+  RoleChipsParts,
+  RoleRowMember,
+  RoleRowParts,
+  RoleTitleParts,
+};

@@ -13,7 +13,7 @@ import { useRoles } from "./use-roles.ts";
 interface RolesPaneProps {
   readonly identities: Identities;
   readonly me: IdentityName;
-  readonly open: string | null;
+  readonly children?: ReactNode;
   readonly roleEditing: RoleEditing;
 }
 
@@ -25,7 +25,7 @@ export function RolesPane(props: RolesPaneProps): ReactNode {
   return (
     <Pane>
       <RolesHeader count={rows.length} creation={identities.creation} dialogs={roleEditing.dialogs} />
-      <RoleList open={props.open} rows={rows} />
+      {props.children ?? <RoleList rows={rows} />}
       <RoleDialogs dialogs={roleEditing.dialogs} />
     </Pane>
   );

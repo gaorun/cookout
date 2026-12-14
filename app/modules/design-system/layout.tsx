@@ -29,6 +29,8 @@
  * - `PageTabs` is a named row of links under a `PaneHeader`, one per tab of the page, the open one underlined and marked `aria-current="page"`.
  * - `Toolbar` sits under a `PaneHeader` and holds a `FilterField` and `Chip`s.
  * - `ListArea` is named and scrolls from the top, holding `IdentityRow`s.
+ * - `ListSection` is a list's part of a page, headed by its label as a small muted uppercase heading that names it.
+ * - `DetailArea` is named and scrolls from the top, holding one thing's page in bands, such as a role's `RoleTitle`, its Add member `LabelledBlock` and its members' `ListSection`.
  * - `AppShell` is the page around the login view.
  * - `Card` is a shadcn-style card, centred in a scrolling column.
  * - `CardHeader` is the card's title row.
@@ -61,6 +63,8 @@ export {
   WorkspaceColumn,
   StatusBar,
   ListArea,
+  ListSection,
+  DetailArea,
   Toolbar,
   PageTabs,
 } from "./lib/layout.ts";

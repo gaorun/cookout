@@ -1,17 +1,17 @@
-import { DeleteIconButton } from "./delete-icon-button.tsx";
 import { IdentityRowLink } from "./identity-row-link.tsx";
+import { MemberRemove } from "./member-remove.tsx";
 import type { MemberRowParts } from "./members-parts.ts";
 import { PersonMenu } from "./person-menu.tsx";
 import type { ReactNode } from "react";
 
 export function MemberRow(parts: MemberRowParts): ReactNode {
-  const handleRemove = parts.onRemove;
+  const { remove } = parts;
   return (
-    <li className="flex items-center gap-1">
+    <li className="flex items-center gap-2 pr-1">
       <PersonMenu inline={false} moreInTabOrder={false} name={parts.name} profileHref={parts.href}>
         <IdentityRowLink row={parts} />
       </PersonMenu>
-      <DeleteIconButton label={parts.removeLabel} onClick={handleRemove} />
+      {remove !== null && <MemberRemove removal={remove} />}
     </li>
   );
 }

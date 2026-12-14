@@ -2,6 +2,7 @@ import type { Identity, IdentityName, RoleName } from "../../sdk/index.ts";
 import { isRoleName, reservedRoleName } from "../../roles/index.ts";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Identities } from "../../composer/index.ts";
+import { roleDetailOf } from "./role-detail-line.ts";
 import { roleRowsOf } from "./role-rows.ts";
 import { useIsAdmin } from "./use-is-admin.ts";
 import { useRoles } from "./use-roles.ts";
@@ -12,22 +13,22 @@ interface RoleShown {
   readonly name: string;
 }
 
-interface Editable {
-  readonly role: RoleName;
+interface Shown {
   readonly members: readonly Identity[];
+  readonly detail: string;
+  readonly editable: RoleName | null;
 }
 
 interface RoleMembers {
   readonly everyone: readonly Identity[];
-  readonly members: readonly Identity[] | null;
-  readonly editable: Editable | null;
+  readonly shown: Shown | null;
 }
 
-function editableOf(admin: boolean, name: string, members: readonly Identity[] | null): Editable | null {
-  if (!admin || members === null || name === reservedRoleName || !isRoleName(name)) {
+function editableOf(admin: boolean, name: string): RoleName | null {
+  if (!admin || name === reservedRoleName || !isRoleName(name)) {
     return null;
   }
-  return { members, role: name };
+  return name;
 }
 
 function useRoleMembers({ identities, me, name }: RoleShown): RoleMembers {
@@ -37,11 +38,12 @@ function useRoleMembers({ identities, me, name }: RoleShown): RoleMembers {
   return useMemo(() => {
     const row = roleRowsOf({ everyone, me, roles }).find((each) => each.name === name) ?? null;
     if (row === null) {
-      return { editable: null, everyone, members: null };
+      return { everyone, shown: null };
     }
     const members = everyone.filter((identity) => row.memberNames.includes(identity.name));
-    return { editable: editableOf(admin, name, members), everyone, members };
+    const role = roles.find((each) => each.name === name) ?? null;
+    return { everyone, shown: { detail: roleDetailOf({ role, row }), editable: editableOf(admin, name), members } };
   }, [admin, everyone, me, roles, name]);
 }
 
-export { useRoleMembers };
+export { type Shown, useRoleMembers };

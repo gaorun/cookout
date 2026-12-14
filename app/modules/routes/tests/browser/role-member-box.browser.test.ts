@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { expect, test } from "@playwright/test";
-import { inRolePanel } from "./regions.ts";
+import { inRolePage } from "./regions.ts";
 import { logIn } from "./login.ts";
 import { unique } from "./names.ts";
 
@@ -28,7 +28,7 @@ async function crewIn(page: Page): Promise<Crew> {
 }
 
 function addBox(page: Page): Locator {
-  return inRolePanel(page).getByRole("combobox", { exact: true, name: "Add member" });
+  return inRolePage(page).getByRole("combobox", { exact: true, name: "Add member" });
 }
 
 async function activeOption(box: Locator): Promise<string | null> {
@@ -47,7 +47,7 @@ function activeOptionOf(box: Locator): () => Promise<string | null> {
 }
 
 function optionsIn(page: Page): Locator {
-  return inRolePanel(page).getByRole("listbox", { exact: true, name: "Identities to add" });
+  return inRolePage(page).getByRole("listbox", { exact: true, name: "Identities to add" });
 }
 
 async function typedPrefix(page: Page): Promise<Crew> {
@@ -59,7 +59,7 @@ async function typedPrefix(page: Page): Promise<Crew> {
 }
 
 async function expectAdded(page: Page, name: string): Promise<void> {
-  await expect(inRolePanel(page).getByRole("button", { exact: true, name: `Remove ${name}` })).toBeVisible();
+  await expect(inRolePage(page).getByRole("button", { exact: true, name: `Remove ${name}` })).toBeVisible();
   await expect(addBox(page)).toHaveValue("");
   await expect(addBox(page)).toBeFocused();
   await expect(optionsIn(page)).toBeHidden();

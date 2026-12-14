@@ -5,7 +5,22 @@ import { Suggestions } from "../../design-system/controls.tsx";
 import { mentionOptionOf } from "./mention-option.ts";
 import { usePresences } from "./use-presence.ts";
 
-const TEXT = { label: "Identities to add" } as const;
+const TEXT = { agent: "Agent", label: "Identities to add", person: "Person" } as const;
+
+function kindWordOf(identity: Identity): string {
+  if (identity.kind === "agent") {
+    return TEXT.agent;
+  }
+  return TEXT.person;
+}
+
+function suggestedDetailOf(identity: Identity): string {
+  const displayName = identity.displayName ?? null;
+  if (displayName === null) {
+    return kindWordOf(identity);
+  }
+  return `${displayName} · ${kindWordOf(identity)}`;
+}
 
 interface MemberSuggestionsProps {
   readonly highlighted: number;
@@ -18,7 +33,8 @@ export function MemberSuggestions(props: MemberSuggestionsProps): ReactNode {
   const { onAdd, options } = props;
   const presences = usePresences();
   const shown = useMemo(
-    () => options.map((identity) => mentionOptionOf({ identity, presences })),
+    () =>
+      options.map((identity) => ({ ...mentionOptionOf({ identity, presences }), detail: suggestedDetailOf(identity) })),
     [options, presences],
   );
   const handleChoose = useCallback(
