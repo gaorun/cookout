@@ -314,7 +314,7 @@ Concepts: [Channel](../learn/2-post-mention-reply-close.md#channel).
 
 ### Roles
 
-Concepts: [Role](../../GLOSSARY.md#role).
+Concepts: [Role](../learn.md#role).
 
 #### `listRoles`
 
@@ -741,7 +741,7 @@ Concepts: [Channel](../learn/2-post-mention-reply-close.md#channel).
 
 ### Roles
 
-Concepts: [Role](../../GLOSSARY.md#role).
+Concepts: [Role](../learn.md#role).
 
 - `Role`: a role: its `name`, `members` (sorted by name), `createdBy` (`null` once that identity is deleted) and `createdAt`.
 - `RoleName`: 1–64 lowercase letters, digits or `-`, sharing one namespace with identities; `my-agents` is reserved.

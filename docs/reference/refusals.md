@@ -298,7 +298,7 @@ Status 409.
 
 Choose another name. See the Roles with [`cookout role list`](cli.md#cookout-role-list).
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `role_not_found`
 
@@ -308,7 +308,7 @@ No Role has the name. It answers `GET`, `PATCH` and `DELETE /v1/roles/:name` and
 
 Check the name with [`cookout role list`](cli.md#cookout-role-list).
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `message_not_found`
 

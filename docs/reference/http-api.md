@@ -757,7 +757,7 @@ Refusals: 404 [`channel_not_found`](refusals.md#channel_not_found) when there is
 
 ## Roles
 
-Concepts: [Role](../../GLOSSARY.md#role).
+Concepts: [Role](../learn.md#role).
 
 ### `GET /v1/roles`
 

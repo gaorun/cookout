@@ -848,7 +848,7 @@ Output: prints `{ roles }`, every role sorted by name, each with its `members`.
 
 Refusals: only the shared ones ([Output and exit codes](#output-and-exit-codes)).
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout role get`
 
@@ -866,7 +866,7 @@ Output: prints `{ role }`: its `name`, `members` (sorted by name), `createdBy` a
 
 Refusals: `role_not_found` when no role has that name.
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout role create`
 
@@ -884,7 +884,7 @@ Output: prints `{ role }`, the new role.
 
 Refusals: `admin_only` when you are not an admin; `role_exists` when a role or an identity has the name, or it is `my-agents`; `invalid_request` for a name that breaks the rule above.
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout role rename`
 
@@ -903,7 +903,7 @@ Output: prints `{ role }`, the renamed role.
 
 Refusals: `admin_only` when you are not an admin; `role_not_found` when no role has that name; `role_exists` when the new name is taken, as for create.
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout role delete`
 
@@ -921,7 +921,7 @@ Output: prints `{ role }`, the role as it was before it was deleted.
 
 Refusals: `admin_only` when you are not an admin; `role_not_found` when no role has that name.
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout role add`
 
@@ -940,7 +940,7 @@ Output: prints `{ role }`, with its members now.
 
 Refusals: `admin_only` when you are not an admin; `role_not_found` when no role has that name; `identity_not_found` when no identity has that name.
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout role remove`
 
@@ -959,7 +959,7 @@ Output: prints `{ role }`, with its members now.
 
 Refusals: `admin_only` when you are not an admin; `role_not_found` when no role has that name.
 
-Concept: [Role](../../GLOSSARY.md#role).
+Concept: [Role](../learn.md#role).
 
 ### `cookout message post`
 
