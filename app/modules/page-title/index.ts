@@ -19,12 +19,15 @@ const APP = "cookout";
 const NONE = 0;
 
 const FIXED: Readonly<Record<Exclude<Route["name"], "channel" | "profile" | "schedules" | "thread">, string>> = {
+  agents: "Agents",
   approve: "Approve a device",
   inbox: "Inbox",
   login: "Logged in",
   "login-link": "Log in",
   missing: "Nothing here",
   people: "People",
+  role: "Role",
+  roles: "Roles",
   settings: "Settings",
   "setup-link": "Set up",
 };

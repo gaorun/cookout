@@ -17,6 +17,7 @@
  * again and compares (ADR 0068); the catch-up is one function (`catchUpOf`), the one place that becomes replaying events
  * if the server one day replays every kind. Its slices: `presence`, every identity's
  * presence, read with `GET /v1/presence`, changed by `presence` events and left by `identity-deleted`;
+ * `roles` (`roleList`), read with `GET /v1/roles`, kept by its events;
  * `reactions`, read through
  * `reactionsOf(state, message)`: a message arrives with its reactions, the slice holds each `reaction` event's
  * reactions by message ID, and on a link back it reads again the thread of each message it holds and corrects it.
@@ -206,6 +207,7 @@ export {
   presences,
   reactionRefusal,
   reactionsOf,
+  roleList,
 } from "./lib/part-selectors.ts";
 export type { BoardState, LoginLinkState, SessionState, SetupLinkState, WebLoginState } from "./lib/board-store.ts";
 export type { MarkAllState, MarkChannelRefusal } from "./lib/inbox-calls.ts";

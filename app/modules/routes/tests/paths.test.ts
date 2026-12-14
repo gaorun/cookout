@@ -147,6 +147,25 @@ it("a people link names its page from 2 on, and builds back to the same hash", {
   expect(hrefOf({ identity: ADA, name: "profile", page: 2 })).toBe("#/people/ada?page=2");
 });
 
+it("the Agents and Roles tabs and a role have their own links, and a name no role could have is missing", {
+  timeout: 1000,
+}, () => {
+  expect.hasAssertions();
+
+  expect(
+    ["#/agents?page=2", "#/roles", "#/roles/my-agents", "#/roles/Not_A_Role"].map((hash) => locationOf(hash).route),
+  ).toStrictEqual([
+    { name: "agents", page: 2 },
+    { name: "roles" },
+    { name: "role", role: "my-agents" },
+    { name: "missing" },
+  ]);
+  expect([hrefOf({ name: "agents", page: 2 }), hrefOf({ name: "roles" })]).toStrictEqual([
+    "#/agents?page=2",
+    "#/roles",
+  ]);
+});
+
 it("the people page's first page has no page in its link", { timeout: 1000 }, () => {
   expect.hasAssertions();
 
