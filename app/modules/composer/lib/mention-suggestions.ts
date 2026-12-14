@@ -95,12 +95,4 @@ function mentionSuggestionsOf({ prefix, sources }: Typed): readonly MentionSugge
   return membersFirst([...identities, ...roles].toSorted(byName), sources.members());
 }
 
-export {
-  type IdentitySuggestion,
-  type Mentionable,
-  type MentionSuggestion,
-  type RoleSuggestion,
-  mentionSuggestionsOf,
-  nameOf,
-  unmentionable,
-};
+export { type MentionSuggestion, mentionSuggestionsOf, nameOf, unmentionable };
