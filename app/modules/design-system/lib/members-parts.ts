@@ -28,7 +28,6 @@ interface RoleRowParts {
   readonly detail: string;
   readonly automatic: string | null;
   readonly members: readonly RoleRowMember[];
-  readonly active: boolean;
 }
 
 interface MemberRemoval {

@@ -15,7 +15,6 @@ export function RoleList(props: RoleListProps): ReactNode {
       <NavList label={TEXT.list}>
         {props.rows.map((row) => (
           <RoleRow
-            active={false}
             automatic={row.automatic}
             detail={row.detail}
             href={row.href}

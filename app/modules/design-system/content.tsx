@@ -8,7 +8,7 @@
  * - `Author` is a message's avatar and name (a display name, with the `@name` muted beside it), with an `agent` tag for an agent.
  * - `Tag` is one such small tag, such as `admin`.
  * - `RoleChips` is a named list of an identity's roles, each a small rounded chip of its name after an `@` icon (the name itself drawn without `@`); with no roles it draws nothing.
- * - `RoleRow` is a link to a role in a list: an `@` icon, its name with any `automatic` tag, a muted detail line (its member count and who created it), and its members' tiny avatars, highlighted when open.
+ * - `RoleRow` is a link to a role in a list: an `@` icon, its name with any `automatic` tag, a muted detail line (its member count and who created it), and its members' tiny avatars.
  * - `IdentityLink` is the logged-in identity's avatar and name as a link, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
  * - `MemberRow` is an `IdentityRow` with, given `remove`, a quiet text button "Remove" at its right, named by `remove.label`, such as a role member's Remove.
