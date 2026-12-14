@@ -1,14 +1,17 @@
+import { DetailArea } from "../../design-system/layout.tsx";
 import type { Identities } from "../../composer/index.ts";
 import type { IdentityName } from "../../sdk/index.ts";
 import type { Keymap } from "../../keymap/index.ts";
 import type { ReactNode } from "react";
-import { RoleAdmin } from "./role-admin.tsx";
 import type { RoleEditing } from "../../board/index.ts";
-import { RoleMembers } from "./role-members.tsx";
+import { RoleHead } from "./role-head.tsx";
+import { RoleShown } from "./role-shown.tsx";
 import type { Route } from "../../paths/index.ts";
 import { useRoleMembers } from "./use-role-members.ts";
 
-export interface RoleBodyProps {
+const TEXT = { role: "Role" } as const;
+
+interface RoleDetailProps {
   readonly editing: RoleEditing;
   readonly identities: Identities;
   readonly keymap: Keymap;
@@ -17,20 +20,25 @@ export interface RoleBodyProps {
   readonly route: Route;
 }
 
-export function RoleBody(props: RoleBodyProps): ReactNode {
+export function RoleDetail(props: RoleDetailProps): ReactNode {
   const { editing, identities, me, name } = props;
-  const { editable, everyone, members } = useRoleMembers({ identities, me, name });
-  if (editable === null) {
-    return <RoleMembers me={me} members={members} route={props.route} />;
+  const { everyone, shown } = useRoleMembers({ identities, me, name });
+  if (shown === null) {
+    return (
+      <DetailArea label={TEXT.role}>
+        <RoleHead detail={null} dialogs={editing.dialogs} editable={null} name={name} />
+      </DetailArea>
+    );
   }
   return (
-    <RoleAdmin
+    <RoleShown
       editing={editing}
       everyone={everyone}
       keymap={props.keymap}
-      members={editable.members}
-      role={editable.role}
+      label={TEXT.role}
+      name={name}
       route={props.route}
+      shown={shown}
     />
   );
 }

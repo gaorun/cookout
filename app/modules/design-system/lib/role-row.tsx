@@ -5,28 +5,10 @@ import { RoleRowText } from "./role-row-text.tsx";
 
 const AT = "@";
 
-function rowStyle(active: boolean): string {
-  if (active) {
-    return "bg-accent";
-  }
-  return "hover:bg-hover";
-}
-
-function currentOf(active: boolean): "page" | false {
-  if (active) {
-    return "page";
-  }
-  return false;
-}
-
 export function RoleRow(parts: RoleRowParts): ReactNode {
   return (
     <li>
-      <a
-        aria-current={currentOf(parts.active)}
-        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${rowStyle(parts.active)}`}
-        href={parts.href}
-      >
+      <a className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-hover" href={parts.href}>
         <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-md border text-sm">
           {AT}
         </span>

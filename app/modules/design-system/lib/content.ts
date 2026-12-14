@@ -19,6 +19,7 @@ export { IdentityLink } from "./identity-link.tsx";
 export { DateText } from "./date-text.tsx";
 export { IdentityRow } from "./identity-row.tsx";
 export { MemberRow } from "./member-row.tsx";
+export { RoleTitle } from "./role-title.tsx";
 export { Profile } from "./profile.tsx";
 export { ProfileFrame } from "./profile-frame.tsx";
 export { ProfileSections } from "./profile-sections.tsx";

@@ -7,11 +7,11 @@ import { alertSaying } from "./alerts.ts";
 import { openAt } from "./render.tsx";
 
 function rolePanel(): HTMLElement {
-  return screen.getByRole("complementary", { name: "Role" });
+  return screen.getByRole("region", { name: "Role" });
 }
 
 async function boxShown(): Promise<HTMLElement> {
-  const panel = await screen.findByRole("complementary", { name: "Role" });
+  const panel = await screen.findByRole("region", { name: "Role" });
   const box = await within(panel).findByRole("combobox", { name: "Add member" });
   box.focus();
   return box;
@@ -129,7 +129,7 @@ it("a refused delete shows its refusal in the dialog", { timeout: 10_000 }, asyn
   await adminClient().createRole({ name: "web-role-undeleted" });
   const close = openAt({ client: refusingDeletes(), hash: "#/roles/web-role-undeleted" });
   fireEvent.click(
-    await within(await screen.findByRole("complementary", { name: "Role" })).findByRole("button", {
+    await within(await screen.findByRole("region", { name: "Role" })).findByRole("button", {
       name: "Delete",
     }),
   );

@@ -6,18 +6,15 @@ import type { roleRowsOf } from "./role-rows.ts";
 const TEXT = { area: "Roles", list: "Roles" } as const;
 
 interface RoleListProps {
-  readonly open: string | null;
   readonly rows: ReturnType<typeof roleRowsOf>;
 }
 
 export function RoleList(props: RoleListProps): ReactNode {
-  const { open } = props;
   return (
     <ListArea label={TEXT.area}>
       <NavList label={TEXT.list}>
         {props.rows.map((row) => (
           <RoleRow
-            active={row.name === open}
             automatic={row.automatic}
             detail={row.detail}
             href={row.href}

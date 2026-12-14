@@ -32,14 +32,7 @@ export function MembersView(props: MembersProps): ReactNode {
         roleEditing={props.roleEditing}
         route={route}
       />
-      <MembersPanels
-        composer={composer}
-        everyone={everyone}
-        keymap={keymap}
-        me={me}
-        roleEditing={props.roleEditing}
-        route={route}
-      />
+      <MembersPanels composer={composer} everyone={everyone} keymap={keymap} me={me} route={route} />
     </>
   );
 }

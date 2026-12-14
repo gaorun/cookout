@@ -167,30 +167,39 @@ it("the Roles tab lists each role with its member count, avatars and creator, an
 });
 
 async function closedRole(panel: unknown): Promise<string> {
-  fireEvent.click(within(elementOf(panel)).getByRole("link", { name: "Close role" }));
+  fireEvent.click(within(elementOf(panel)).getByRole("link", { name: "Roles" }));
   await waitFor(() => {
-    expect(screen.queryByRole("complementary", { name: "Role" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Role" })).toBeNull();
   });
+  await screen.findByRole("list", { name: "Roles" });
   return globalThis.location.hash;
 }
 
-it("opening a role shows its members read-only, and my-agents is your own agents with no edit controls", {
+function detailOf(panel: unknown): string {
+  return within(elementOf(panel)).getByText(/ · Mentioning /u).textContent;
+}
+
+it("opening a role shows its members read-only, and my-agents is your own agents with no edit controls, and its back link returns to the Roles tab", {
   timeout: 10_000,
 }, async () => {
   expect.hasAssertions();
 
   const crew = await crewOf("web-role-panel");
   const close = await openLive(crew, "#/roles/my-agents");
-  const panel = await screen.findByRole("complementary", { name: "Role" });
+  const panel = await screen.findByRole("region", { name: "Role" });
   const members = await within(panel).findByRole("list", { name: "Identities" });
   const shown = [
     within(panel).getByRole("heading", { name: "my-agents" }).textContent,
+    detailOf(panel),
     textsOf(within(members).getAllByRole("link")).some((text) => text.includes(crew.aide)),
     within(panel).queryAllByRole("button", { name: /add|remove|rename|delete|edit/iu }).length,
     within(panel).queryAllByRole("textbox").length,
   ];
 
-  expect([shown, await closedRole(panel)]).toStrictEqual([["my-agents", true, NONE, NONE], "#/roles"]);
+  expect([shown, await closedRole(panel)]).toStrictEqual([
+    ["my-agents", "1 member · Mentioning my-agents in a message mentions each of your agents", true, NONE, NONE],
+    "#/roles",
+  ]);
 
   await close();
 });
@@ -221,9 +230,11 @@ it("opening a role nobody has says it is unknown", { timeout: 10_000 }, async ()
 
   const crew = await crewOf("web-role-unknown");
   const close = await openLive(crew, `#/roles/${crew.prefix}-nobody`);
-  const panel = await screen.findByRole("complementary", { name: "Role" });
+  const panel = await screen.findByRole("region", { name: "Role" });
 
   await expect(within(panel).findByText("Unknown role")).resolves.toBeInstanceOf(HTMLElement);
+
+  expect(within(panel).queryAllByRole("list")).toHaveLength(NONE);
 
   await close();
 });

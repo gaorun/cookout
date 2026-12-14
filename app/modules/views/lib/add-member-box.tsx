@@ -1,6 +1,6 @@
+import { ComboboxField, LabelledBlock } from "../../design-system/controls.tsx";
 import type { Identity, IdentityName, RoleName } from "../../sdk/index.ts";
 import { Alert } from "../../design-system/content.tsx";
-import { ComboboxField } from "../../design-system/controls.tsx";
 import type { Keymap } from "../../keymap/index.ts";
 import { MemberSuggestions } from "./member-suggestions.tsx";
 import type { ReactNode } from "react";
@@ -10,7 +10,7 @@ import { useAddMemberBox } from "./use-add-member-box.ts";
 const TEXT = {
   failed: "Couldn't change the members",
   label: "Add member",
-  placeholder: "Add a person or agent",
+  placeholder: "Search people and agents",
 } as const;
 const NONE = 0;
 
@@ -36,7 +36,7 @@ export function AddMemberBox(props: AddMemberBoxProps): ReactNode {
   const expanded = shown.options.length > NONE;
   const failed = failedOf(shown);
   return (
-    <div className="relative px-4 py-2">
+    <LabelledBlock control={shown.box} label={TEXT.label}>
       <ComboboxField
         active={shown.highlighted}
         box={shown.box}
@@ -57,6 +57,6 @@ export function AddMemberBox(props: AddMemberBoxProps): ReactNode {
         />
       )}
       {failed !== null && <Alert>{failed}</Alert>}
-    </div>
+    </LabelledBlock>
   );
 }
