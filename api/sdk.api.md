@@ -415,8 +415,16 @@ interface MessageFields extends WithAttachments {
   readonly text: string;
   /** Any JSON value, for commands and agents to read. Absent when none was sent. */
   readonly data?: JsonValue;
-  /** Names of the identities the text mentions. */
+  /** Names of the identities the text mentions, directly or through a role, each once. */
   readonly mentions: readonly IdentityName[];
+  /**
+   * Each role the text mentions (a `RoleName`, or `my-agents`), in order, and whom it reached, sorted by name, kept as
+   * posted: renaming or deleting the role, or changing its members, later changes nothing. Absent when it mentions none.
+   */
+  readonly roleMentions?: readonly {
+    readonly role: string;
+    readonly reached: readonly IdentityName[];
+  }[];
   /** The harness the message was posted from, such as `claude-code`. Absent when none was named. */
   readonly harness?: Harness;
   readonly scheduledMessage?: ScheduledMessageMarker;
@@ -938,13 +946,14 @@ interface NudgeResponse {
   readonly nudge: InboxHistoryNudge;
 }
 /**
- * Why an item is in the inbox: a reply in a thread the identity follows, a message that mentions it, another
- * identity's reaction on the identity's own message, or a top-level message in a channel a person subscribes to.
+ * Why an item is in the inbox: a reply in a thread the identity follows, a message that mentions it (when only a role
+ * did, `via` names it), another identity's reaction on its own message, or a top-level message in a subscribed channel.
  */
 type InboxReason = "followed-thread" | "mention" | "reaction" | "subscribed-channel";
 /** A message the identity hasn't read, with every reason it is there, its channel and its thread's top-level message. */
 interface InboxItem {
   readonly reasons: readonly InboxReason[];
+  readonly via?: string;
   readonly channel: Channel;
   /** The thread's top-level message: the message itself when it is top-level. */
   readonly parent: TopLevelMessage;

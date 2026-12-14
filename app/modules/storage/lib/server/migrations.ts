@@ -276,6 +276,7 @@ const migrations: readonly string[] = [
   "ALTER TABLE channels ADD COLUMN created_by TEXT;",
   "ALTER TABLE identities RENAME COLUMN feeder TO no_reply;",
   ROLES_MIGRATION,
+  "ALTER TABLE messages ADD COLUMN role_mentions TEXT;",
 ];
 
 export { migrations };

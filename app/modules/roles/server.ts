@@ -233,3 +233,6 @@ export const roleResponseSchemas = {
   RoleEvent: RoleEventSchema,
   RoleResponse: RoleResponseSchema,
 };
+
+/** Whom each role a message's text names reaches, for posting: the one place that knows a role's reach. */
+export { roleMentionsIn } from "./lib/server/reach.ts";
