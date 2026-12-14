@@ -1,5 +1,12 @@
 # @ai-hero/cookout
 
+## 0.23.5
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Role detail: rebuild it as the approved page under Members > Roles (#1251) (#1252)
+
 ## 0.23.4
 
 ### Patch Changes
