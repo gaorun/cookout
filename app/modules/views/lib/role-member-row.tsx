@@ -4,7 +4,7 @@ import { LandingContext } from "../../landing/index.ts";
 import { MemberRow } from "../../design-system/content.tsx";
 import type { ReactNode } from "react";
 import type { RoleMemberBox } from "../../board/index.ts";
-import { kindOf } from "./kind-of.ts";
+import { memberKindOf } from "./kind-of.ts";
 import { usePresence } from "./use-presence.ts";
 import { useProfileHref } from "./profile-base.ts";
 
@@ -57,7 +57,7 @@ export function RoleMemberRow(props: RoleMemberRowProps): ReactNode {
     <MemberRow
       active={false}
       agent={identity.kind === "agent"}
-      detail={kindOf(identity)}
+      detail={memberKindOf(identity)}
       displayName={identity.displayName ?? null}
       href={profileOf(identity.name)}
       name={identity.name}
