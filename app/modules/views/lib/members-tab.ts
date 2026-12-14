@@ -8,6 +8,8 @@ type IdentitiesTab = Exclude<MembersTab, "roles">;
 
 type MembersRoute = Extract<Route, { readonly name: "people" | "agents" | "profile" | "roles" | "role" }>;
 
+type IdentitiesRoute = Extract<MembersRoute, { readonly name: "people" | "agents" | "profile" }>;
+
 type ProfileRoute = Extract<Route, { readonly name: "profile" }>;
 
 interface Placing<Shown extends MembersRoute> {
@@ -39,10 +41,7 @@ function profileTab({ everyone, route }: Placing<ProfileRoute>): IdentitiesTab {
   return kindTab(everyone.find((identity) => identity.name === route.identity) ?? null);
 }
 
-function tabOf({ everyone, route }: Placing<MembersRoute>): MembersTab {
-  if (route.name === "role") {
-    return "roles";
-  }
+function identitiesTabOf({ everyone, route }: Placing<IdentitiesRoute>): IdentitiesTab {
   if (route.name !== "profile") {
     return route.name;
   }
@@ -68,5 +67,5 @@ function profileCloseHref({ everyone, route }: Placing<ProfileRoute>): string {
   return hrefOf({ name: profileTab({ everyone, route }), page: pageOf(route) });
 }
 
-export { listedOn, myAgentsOf, profileCloseHref, tabOf };
-export type { IdentitiesTab, MembersRoute, MembersTab };
+export { identitiesTabOf, listedOn, myAgentsOf, profileCloseHref };
+export type { IdentitiesRoute, IdentitiesTab, MembersRoute, MembersTab };
