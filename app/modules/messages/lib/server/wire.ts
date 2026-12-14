@@ -29,8 +29,10 @@ import {
   plainNamePattern,
 } from "../../../identities/index.ts";
 import { isMessageId, messageTextLength, pageSize, reactionNames, shownRepliers } from "../../index.ts";
+import { isRoleName, roleNamePattern } from "../../../roles/index.ts";
 import type { Attachment } from "../../../attachments/index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
+import type { RoleMention } from "../../../roles/index.ts";
 import { isScheduledMessageId } from "../../../scheduled-messages/index.ts";
 import { matchesWire } from "../../../http/index.ts";
 
@@ -117,6 +119,14 @@ const ReactionCountSchema = matchesWire<ReactionCount>()(
   }),
 );
 
+const RoleNameSchema = Schema.String.check(Schema.isPattern(roleNamePattern).abort()).pipe(
+  Schema.refine(isRoleName, { identifier: "RoleName" }),
+);
+
+const RoleMentionSchema = matchesWire<RoleMention>()(
+  Schema.Struct({ reached: Schema.Array(IdentityNameSchema), role: RoleNameSchema }),
+);
+
 const messageFields = {
   attachments: Schema.optionalKey(Schema.Array(AttachmentSchema)),
   author: AuthorSchema,
@@ -127,6 +137,7 @@ const messageFields = {
   id: MessageIdSchema,
   mentions: Schema.Array(IdentityNameSchema),
   reactions: Schema.optionalKey(Schema.Array(ReactionCountSchema)),
+  roleMentions: Schema.optionalKey(Schema.Array(RoleMentionSchema)),
   scheduledMessage: Schema.optionalKey(ScheduledMessageMarkerSchema),
   text: ShownTextSchema,
 };
@@ -252,6 +263,7 @@ export {
   MessageIdSchema,
   MessageSchema,
   ReactionCountSchema,
+  RoleNameSchema,
   ScheduledMessageIdSchema,
   TextSchema,
   TopLevelMessageSchema,

@@ -51,6 +51,11 @@ const POSTGRES_ROLES_MIGRATION: readonly string[] = [
   "CREATE INDEX role_members_by_identity ON role_members (identity_name)",
 ];
 
+const POSTGRES_ROLES_MIGRATIONS: readonly (readonly string[])[] = [
+  POSTGRES_ROLES_MIGRATION,
+  ["ALTER TABLE messages ADD COLUMN role_mentions jsonb"],
+];
+
 const ROLE_FORGETS_IDENTITY: readonly string[] = [
   "DELETE FROM role_members WHERE identity_name = ?",
   "UPDATE roles SET created_by = NULL WHERE created_by = ?",
@@ -59,7 +64,7 @@ const ROLE_FORGETS_IDENTITY: readonly string[] = [
 export {
   type MemberAdded,
   type NameTaken,
-  POSTGRES_ROLES_MIGRATION,
+  POSTGRES_ROLES_MIGRATIONS,
   ROLES_MIGRATION,
   ROLE_FORGETS_IDENTITY,
   type RolesSection,

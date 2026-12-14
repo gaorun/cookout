@@ -7,6 +7,7 @@
 import type { Harness, IdentityName, Owner } from "../identities/index.ts";
 import type { ChannelName } from "../channels/index.ts";
 import type { IsoTime } from "../time/index.ts";
+import type { RoleMention } from "../roles/index.ts";
 import type { WithAttachments } from "../attachments/index.ts";
 
 declare const brand: unique symbol;
@@ -54,8 +55,10 @@ export interface MessageFields extends WithAttachments {
   readonly text: string;
   /** Any JSON value, for commands and agents to read. Absent when none was sent. */
   readonly data?: JsonValue;
-  /** Names of the identities the text mentions. */
+  /** Names of the identities the text mentions, directly or through a role, each once. */
   readonly mentions: readonly IdentityName[];
+  /** Each role the text mentions, in order, and whom it reached, kept as posted. Absent when it mentions none. */
+  readonly roleMentions?: readonly RoleMention[];
   /** The harness the message was posted from, such as `claude-code`. Absent when none was named. */
   readonly harness?: Harness;
   readonly scheduledMessage?: ScheduledMessageMarker;

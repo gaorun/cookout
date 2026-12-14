@@ -39,6 +39,24 @@ export interface Role {
   readonly createdAt: IsoTime;
 }
 
+/**
+ * A role a message mentions (`@<role>` or `@my-agents`), and the identities it reached when the message was posted,
+ * sorted by name. Renaming or deleting the role, or changing its members, later changes nothing.
+ */
+export interface RoleMention {
+  readonly role: RoleName;
+  readonly reached: readonly IdentityName[];
+}
+
+/** On an inbox item, what a role adds. */
+export interface ReachedVia {
+  /**
+   * For the `mention` reason only, when the message reached the identity only through a role: that role's name, the
+   * first such role in the text. Absent when the text names the identity directly.
+   */
+  readonly via?: RoleName;
+}
+
 /** The body of `POST /v1/roles`. The server checks the name. */
 export interface CreateRoleRequest {
   readonly name: string;

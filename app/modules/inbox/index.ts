@@ -17,6 +17,7 @@ import type {
 import type { InboxAlert, OfflineAlertId } from "../presence/index.ts";
 import type { Message, MessageId, Reaction, TopLevelMessage } from "../messages/index.ts";
 import type { IsoTime } from "../time/index.ts";
+import type { ReachedVia } from "../roles/index.ts";
 
 declare const brand: unique symbol;
 
@@ -97,7 +98,7 @@ export type InboxReason = "followed-thread" | "mention" | "reaction" | "subscrib
 export const inboxReasons: readonly InboxReason[] = ["followed-thread", "mention", "reaction", "subscribed-channel"];
 
 /** A message the identity hasn't read, with every reason it is there, its channel and its thread's top-level message. */
-export interface InboxItem {
+export interface InboxItem extends ReachedVia {
   readonly reasons: readonly InboxReason[];
   readonly channel: Channel;
   /** The thread's top-level message: the message itself when it is top-level. */

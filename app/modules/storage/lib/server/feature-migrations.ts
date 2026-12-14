@@ -31,4 +31,4 @@ export {
   TRIGGER_SKIPPED_MIGRATION,
   TRIGGERS_MIGRATION,
 } from "./triggers.ts";
-export { POSTGRES_ROLES_MIGRATION } from "./roles.ts";
+export { POSTGRES_ROLES_MIGRATIONS } from "./roles.ts";
