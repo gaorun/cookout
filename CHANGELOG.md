@@ -1,5 +1,13 @@
 # @ai-hero/cookout
 
+## 0.23.2
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Roles: @role and @my-agents mention every identity they reach (#1236) (#1245)
+  - Roles: named sets of identities, managed by admins (#1235) (#1243)
+
 ## 0.23.1
 
 ### Patch Changes
