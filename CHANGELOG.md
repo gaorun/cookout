@@ -1,5 +1,13 @@
 # @ai-hero/cookout
 
+## 0.23.3
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Roles: the composer's @ suggestions offer roles (#1239) (#1248)
+  - Members page: People, Agents and Roles tabs with role chips (#1237) (#1246)
+
 ## 0.23.2
 
 ### Patch Changes
