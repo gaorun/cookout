@@ -1,5 +1,12 @@
 # @ai-hero/cookout
 
+## 0.23.4
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Roles: admins edit roles on the Members page (#1238) (#1249)
+
 ## 0.23.3
 
 ### Patch Changes
