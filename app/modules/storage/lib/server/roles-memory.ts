@@ -156,7 +156,7 @@ function memoryRoles(options: MemoryRolesOptions): MemoryRolesSection {
         }
         return create(identity, hash);
       }),
-    listRoles: () => store.open(() => Arr.sort([...store.roles.values()], byName)),
+    listRoles: store.open(() => Arr.sort([...store.roles.values()], byName)),
     listRolesOf: (identity) => store.open(() => namesWith(store.roles, identity)),
   };
 }

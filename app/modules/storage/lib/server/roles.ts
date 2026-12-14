@@ -1,5 +1,6 @@
+import type { Fails, StorageUnavailable } from "./errors.ts";
 import type { Role, RoleName } from "../../../roles/index.ts";
-import type { Fails } from "./errors.ts";
+import type { Effect } from "effect";
 import type { IdentityName } from "../../../identities/index.ts";
 import type { IsoTime } from "../../../time/index.ts";
 
@@ -15,7 +16,7 @@ type MemberAdded = Role | "identity_not_found" | undefined;
 
 interface RolesSection {
   readonly createRole: (role: NewRole) => Fails<"created" | NameTaken>;
-  readonly listRoles: () => Fails<readonly Role[]>;
+  readonly listRoles: Effect.Effect<readonly Role[], StorageUnavailable>;
   readonly findRole: (name: RoleName) => Fails<Role | undefined>;
   readonly listRolesOf: (identity: IdentityName) => Fails<readonly RoleName[]>;
   readonly renameRole: (name: RoleName, to: RoleName) => Fails<Role | NameTaken | undefined>;

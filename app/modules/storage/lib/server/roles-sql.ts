@@ -138,14 +138,13 @@ function sqlRoles(db: SqlDatabase): RolesSection {
       ),
     deleteRole: (name) => sqlDelete(db, name),
     findRole: (name) => sqlFind(db, name),
-    listRoles: () =>
-      db.all("SELECT name FROM roles ORDER BY name").pipe(
-        Effect.flatMap((rows) => Effect.forEach(rows, decoded(ListedRow), ONE_AT_A_TIME)),
-        Effect.flatMap((rows: readonly (typeof ListedRow.Type)[]) =>
-          Effect.forEach(rows, (row) => sqlFind(db, row.name), ONE_AT_A_TIME),
-        ),
-        Effect.map(Arr.filter(Predicate.isNotUndefined)),
+    listRoles: db.all("SELECT name FROM roles ORDER BY name").pipe(
+      Effect.flatMap((rows) => Effect.forEach(rows, decoded(ListedRow), ONE_AT_A_TIME)),
+      Effect.flatMap((rows: readonly (typeof ListedRow.Type)[]) =>
+        Effect.forEach(rows, (row) => sqlFind(db, row.name), ONE_AT_A_TIME),
       ),
+      Effect.map(Arr.filter(Predicate.isNotUndefined)),
+    ),
     listRolesOf: (identity) =>
       db.all("SELECT role FROM role_members WHERE identity_name = ? ORDER BY role", identity).pipe(
         Effect.flatMap((rows) => Effect.forEach(rows, decoded(NameRow), ONE_AT_A_TIME)),

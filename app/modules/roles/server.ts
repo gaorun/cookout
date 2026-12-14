@@ -73,7 +73,7 @@ function rolesOn({ publish, storage }: RolesNeeds): Omit<RolesService, "changes"
         return { createdAt, createdBy: creator, members: [], name };
       }).pipe(Effect.tap(changed(publish))),
     get: (name) => Effect.flatMap(named(name), (role) => storage.findRole(role).pipe(found(name))),
-    list: storage.listRoles(),
+    list: storage.listRoles,
     remove: (name) =>
       Effect.flatMap(named(name), (role) => storage.deleteRole(role).pipe(found(name))).pipe(
         Effect.tap((role) => publish({ role, type: "role-deleted" })),

@@ -56,7 +56,7 @@ it.effect.each(storageLayers)("storage contract ($adapter): a new role has no me
     yield* storage.createIdentity(identity("ada", HUMAN), hashA);
     const created = yield* storage.createRole(newRole("proposal-reviewers"));
     const found = yield* storage.findRole(REVIEWERS);
-    const listed = yield* storage.listRoles();
+    const listed = yield* storage.listRoles;
 
     expect(created).toBe("created");
     expect(found).toStrictEqual({ ...reviewers, members: [] });
@@ -89,7 +89,7 @@ it.effect.each(storageLayers)(
       yield* storage.addRoleMember(REVIEWERS, BOB);
       const renamed = yield* storage.renameRole(REVIEWERS, roleName("reviewers"));
       const old = yield* storage.findRole(REVIEWERS);
-      const listed = yield* storage.listRoles();
+      const listed = yield* storage.listRoles;
       const ofBob = yield* storage.listRolesOf(BOB);
 
       expect(renamed).toStrictEqual({ ...reviewers, members: ["bob"], name: "reviewers" });
@@ -106,7 +106,7 @@ it.effect.each(storageLayers)(
       const storage = yield* seeded(layer);
       yield* storage.addRoleMember(REVIEWERS, BOB);
       const deleted = yield* storage.deleteRole(REVIEWERS);
-      const listed = yield* storage.listRoles();
+      const listed = yield* storage.listRoles;
       const ofBob = yield* storage.listRolesOf(BOB);
 
       expect(deleted).toStrictEqual({ ...reviewers, members: ["bob"] });
@@ -155,7 +155,7 @@ it.effect.each(storageLayers)(
         ],
         ONE_AT_A_TIME,
       );
-      const listed = yield* storage.listRoles();
+      const listed = yield* storage.listRoles;
 
       expect(Arr.every(refused, (outcome) => outcome === "name_taken")).toBe(true);
       expect(Arr.map(listed, (role) => role.name)).toStrictEqual(["proposal-reviewers", "reviewers"]);
