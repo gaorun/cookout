@@ -9,7 +9,7 @@ interface PresenceShown {
 
 interface PresenceDotParts extends PresenceShown {
   readonly name: string;
-  readonly place?: "avatar" | "card" | "inline";
+  readonly place?: "avatar" | "card" | "tinyAvatar";
 }
 
 interface AvatarImage {
