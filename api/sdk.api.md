@@ -561,6 +561,17 @@ interface Trigger {
   readonly headerNames?: readonly string[];
   readonly lastResult?: TriggerResult;
 }
+/**
+ * An agent's trigger URL as `GET /v1/identities/:name/trigger` answers it, sent the moment a call to it settles, with
+ * how that call went in `lastResult` (mattpocock/cookout#414). Sent on every stream of the agent's owner and of the
+ * agent that brought it in, the identities that may read it, so an open trigger form shows each call. It has no SSE
+ * `id`.
+ */
+interface TriggerEvent {
+  readonly type: "trigger";
+  readonly identity: IdentityName;
+  readonly trigger: Trigger;
+}
 /** The answer to reading, setting or clearing a trigger URL: the agent's, or `null` when it has none. */
 interface TriggerResponse {
   readonly trigger: Trigger | null;
@@ -2069,17 +2080,6 @@ interface PresenceEvent {
 interface OfflineAlertEvent {
   readonly type: "offline-alert";
   readonly alert: InboxAlert;
-}
-/**
- * An agent's trigger URL as `GET /v1/identities/:name/trigger` answers it, sent the moment a call to it settles, with
- * how that call went in `lastResult` (mattpocock/cookout#414). Sent on every stream of the agent's owner and of the
- * agent that brought it in, the identities that may read it, so an open trigger form shows each call. It has no SSE
- * `id`.
- */
-interface TriggerEvent {
-  readonly type: "trigger";
-  readonly identity: IdentityName;
-  readonly trigger: Trigger;
 }
 /** Any event the stream sends. */
 type CookoutEvent = InboxItemEvent | NudgeEvent | NudgeReadEvent | DeactivationOfferEvent | DeactivatedQuietAgentEvent | AgentJoinRequestsEvent | ReadPositionEvent | ReadPositionMovedBackEvent | MessageEvent | ThreadEvent | IdentityEvent | ReadReceiptEvent | ReactionEvent | ChannelEvent | ChannelDeletedEvent | MessageDeletedEvent | IdentityDeletedEvent | CommandEvent | AgentSessionEvent | SubscriptionEvent | PresenceEvent | OfflineAlertEvent | TriggerEvent | ScheduledMessageEvent | RoleEvent | RoleDeletedEvent;

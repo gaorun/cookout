@@ -236,13 +236,7 @@ function sqlChannels(db: SqlDatabase): ChannelsSection {
   };
 }
 
-const POSTGRES_CHANNEL_DELETES_MIGRATION: readonly string[] = [
-  'ALTER TABLE channels ADD COLUMN deleted_at text COLLATE "C"',
-  'ALTER TABLE messages ADD COLUMN channel_deleted_at text COLLATE "C"',
-];
-
 export {
-  POSTGRES_CHANNEL_DELETES_MIGRATION,
   CHANNEL_COLUMNS,
   type ChannelsSection,
   type MemoryChannelsSection,
