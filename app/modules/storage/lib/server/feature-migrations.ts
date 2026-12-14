@@ -38,3 +38,5 @@ export {
   TRIGGER_SKIPPED_MIGRATION,
   TRIGGERS_MIGRATION,
 } from "./triggers.ts";
+export { POSTGRES_CHANNEL_DELETES_MIGRATION } from "./channels.ts";
+export { POSTGRES_ROLES_MIGRATION } from "./roles.ts";
