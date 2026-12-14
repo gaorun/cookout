@@ -196,3 +196,16 @@ it.effect.each(storageLayers)(
       expect(ofAda).toStrictEqual([]);
     }),
 );
+
+it.effect.each(storageLayers)(
+  "storage contract ($adapter): deleting a member who didn't create a role keeps its creator",
+  ({ layer }) =>
+    Effect.gen(function* memberDeleted() {
+      const storage = yield* seeded(layer);
+      yield* storage.addRoleMember(REVIEWERS, BOB);
+      yield* storage.deleteIdentity(BOB);
+      const found = yield* storage.findRole(REVIEWERS);
+
+      expect(found).toStrictEqual({ ...reviewers, members: [] });
+    }),
+);

@@ -178,6 +178,24 @@ it.effect("an unknown role is 404 role_not_found, and adding an unknown identity
   }).pipe(Effect.provide(testCookout())),
 );
 
+it.effect("a name no role could have is 404, and renaming to its own name or removing a non-name changes nothing", () =>
+  Effect.gen(function* noChange() {
+    const cookout = yield* TestCookout;
+    const { role } = yield* answer(() => cookout.client.createRole({ name: "proposal-reviewers" }));
+    const refused = yield* refusal(() => cookout.client.getRole("Not_A_Role"));
+    const unchanged = yield* Effect.all(
+      [
+        answer(() => cookout.client.renameRole("proposal-reviewers", { name: "proposal-reviewers" })),
+        answer(() => cookout.client.removeRoleMember("proposal-reviewers", "Not_A_Name")),
+      ],
+      ONE_AT_A_TIME,
+    );
+
+    expect(refused).toMatchObject({ code: "role_not_found", status: NOT_FOUND });
+    expect(unchanged).toStrictEqual([{ role }, { role }]);
+  }).pipe(Effect.provide(testCookout())),
+);
+
 it.effect("each role change reaches another identity's live stream", () =>
   Effect.gen(function* everyChange() {
     const cookout = yield* TestCookout;
