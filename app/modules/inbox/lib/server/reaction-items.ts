@@ -3,7 +3,6 @@ import type { Message, MessageId, Reaction } from "../../../messages/index.ts";
 import type { Storage, StorageUnavailable } from "../../../storage/server.ts";
 import type { IdentityName } from "../../../identities/index.ts";
 import type { InboxItem } from "../../index.ts";
-import type { RoleName } from "../../../roles/index.ts";
 import { mentionPattern } from "../../../messages/index.ts";
 import { reactionCounter } from "../../../messages/server.ts";
 
@@ -108,7 +107,7 @@ function seenUpTo({ author, storage, upTo }: ForAuthor & { readonly upTo: Messag
   });
 }
 
-function reachedVia(message: Message, identity: IdentityName): Option.Option<RoleName> {
+function reachedVia(message: Message, identity: IdentityName): Option.Option<string> {
   if (
     Option.exists(pipe(message.text, Str.match(mentionPattern)), (named: readonly string[]) => named.includes(identity))
   ) {

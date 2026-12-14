@@ -1,9 +1,8 @@
 import { Effect, Predicate, Schema } from "effect";
+import { isIdentityName, plainNamePattern } from "../../../identities/index.ts";
 import type { Message } from "../../../messages/index.ts";
 import type { ScheduledMessageMarker } from "../../../scheduled-messages/index.ts";
 import type { StorageUnavailable } from "./errors.ts";
-import { isIdentityName } from "../../../identities/index.ts";
-import { isRoleName } from "../../../roles/index.ts";
 import { isScheduledMessageId } from "../../../scheduled-messages/index.ts";
 import { unreadable } from "./errors.ts";
 
@@ -11,7 +10,7 @@ const ScheduledMessageIdColumn = Schema.Int.pipe(Schema.refine(isScheduledMessag
 const IdentityNameCell = Schema.String.pipe(Schema.refine(isIdentityName));
 const RoleMentionCell = Schema.Struct({
   reached: Schema.Array(IdentityNameCell),
-  role: Schema.String.pipe(Schema.refine(isRoleName)),
+  role: Schema.String.check(Schema.isPattern(plainNamePattern)),
 });
 const RoleMentionsColumn = Schema.fromJsonString(Schema.Array(RoleMentionCell));
 

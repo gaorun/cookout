@@ -28,10 +28,10 @@ import type {
 import { ChannelNameSchema, ChannelSchema } from "../../../channels/server.ts";
 import { IdentityNameSchema, IdentitySchema } from "../../../identities/server.ts";
 import {
+  MentionedRoleSchema,
   MessageIdSchema,
   MessageSchema,
   ReactionSchema,
-  RoleNameSchema,
   TopLevelMessageSchema,
 } from "../../../messages/server.ts";
 import {
@@ -59,7 +59,7 @@ const inboxItemFields = {
   newReactions: Schema.optionalKey(Schema.Array(ReactionSchema)),
   parent: TopLevelMessageSchema,
   reasons: Schema.Array(InboxReasonSchema),
-  via: Schema.optionalKey(RoleNameSchema),
+  via: Schema.optionalKey(MentionedRoleSchema),
 };
 
 const NudgeIdSchema = Schema.Int.pipe(Schema.refine(isNudgeId, { identifier: "NudgeId" }));

@@ -337,95 +337,16 @@ interface InboxAgentJoinRequest {
   readonly expiresAt: IsoTime;
   readonly liveSessionExpiresAt?: IsoTime;
 }
-declare const brand$7: unique symbol;
-/** A role's name: a plain name, as an owner's is (1–64 lowercase letters, digits or `-`), that no identity has. */
-type RoleName = string & {
-  readonly [brand$7]: "RoleName";
-};
-/** A role as the server shows it. */
-interface Role {
-  readonly name: RoleName;
-  /** The identities in the role, people or agents, sorted by name. */
-  readonly members: readonly IdentityName[];
-  /** The identity that created it, or null once that identity is deleted. */
-  readonly createdBy: IdentityName | null;
-  readonly createdAt: IsoTime;
-}
-/**
- * A role a message mentions (`@<role>` or `@my-agents`), and the identities it reached when the message was posted,
- * sorted by name. Renaming or deleting the role, or changing its members, later changes nothing.
- */
-interface RoleMention {
-  readonly role: RoleName;
-  readonly reached: readonly IdentityName[];
-}
-/** On an inbox item, what a role adds. */
-interface ReachedVia {
-  /**
-   * For the `mention` reason only, when the message reached the identity only through a role: that role's name, the
-   * first such role in the text. Absent when the text names the identity directly.
-   */
-  readonly via?: RoleName;
-}
-/** The body of `POST /v1/roles`. The server checks the name. */
-interface CreateRoleRequest {
-  readonly name: string;
-}
-/** The body of `PATCH /v1/roles/:name`: the role's new name, checked by the same rule as create. */
-interface RenameRoleRequest {
-  readonly name: string;
-}
-/** The body of `POST /v1/roles/:name/members`: the identity to add. */
-interface AddRoleMemberRequest {
-  readonly identity: string;
-}
-/** The answer to creating, getting or changing a role. */
-interface RoleResponse {
-  readonly role: Role;
-}
-/** The answer to `GET /v1/roles`: every role, sorted by name. */
-interface ListRolesResponse {
-  readonly roles: readonly Role[];
-}
-/** A role just created or changed (renamed, or a member added or removed), sent on every stream. It has no SSE `id`. */
-interface RoleEvent {
-  readonly type: "role";
-  readonly role: Role;
-  /** For a rename, the name the role had before. */
-  readonly renamedFrom?: RoleName;
-}
-/** A role just deleted, as it was, sent on every stream. It has no SSE `id`. */
-interface RoleDeletedEvent {
-  readonly type: "role-deleted";
-  readonly role: Role;
-}
-/** Reading and changing roles. */
-interface RoleCalls {
-  /** `GET /v1/roles`: every role, sorted by name, for any identity. */
-  readonly listRoles: () => Promise<ListRolesResponse>;
-  /** `GET /v1/roles/:name`, for any identity. A missing role is 404 `role_not_found`. */
-  readonly getRole: (name: string) => Promise<RoleResponse>;
-  /** `POST /v1/roles`, admin only (else 403). A name a role or identity has, or `my-agents`, is 409 `role_exists`. */
-  readonly createRole: (request: CreateRoleRequest) => Promise<RoleResponse>;
-  /** `PATCH /v1/roles/:name`, admin only: renames it. 404 `role_not_found`, or 409 `role_exists` as for create. */
-  readonly renameRole: (name: string, change: RenameRoleRequest) => Promise<RoleResponse>;
-  /** `DELETE /v1/roles/:name`, admin only: answers the role as it was. A missing role is 404 `role_not_found`. */
-  readonly deleteRole: (name: string) => Promise<RoleResponse>;
-  /** `POST /v1/roles/:name/members`, admin only. 404 `role_not_found`, or 404 `identity_not_found`. */
-  readonly addRoleMember: (name: string, identity: string) => Promise<RoleResponse>;
-  /** `DELETE /v1/roles/:name/members/:identity`, admin only; one not in it is no change. 404 `role_not_found`. */
-  readonly removeRoleMember: (name: string, identity: string) => Promise<RoleResponse>;
-}
 /**
  * Attachments on the wire, shared by the server, the SDK and the CLI: the `AttachmentId` brand and its check, an
  * attachment as a message lists it, the limits a post is held to, and the path that serves an attachment's bytes. An
  * attachment is any file, fixed when its message is posted (Matt,
  * 2026-11-24, board thread 2905, msgs 2906, 2997 and 3032).
  */
-declare const brand$6: unique symbol;
+declare const brand$7: unique symbol;
 /** An attachment's ID: opaque and random, so it gives away nothing about how many the board holds. */
 type AttachmentId = string & {
-  readonly [brand$6]: "AttachmentId";
+  readonly [brand$7]: "AttachmentId";
 };
 /** The image types an attachment is detected as, from its first bytes. */
 type ImageContentType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
@@ -464,10 +385,10 @@ interface NewAttachment {
   readonly name: string;
   readonly bytes: Uint8Array;
 }
-declare const brand$5: unique symbol;
+declare const brand$6: unique symbol;
 /** A message's ID: a positive whole number, from one increasing sequence across the server, so IDs order messages. */
 type MessageId = number & {
-  readonly [brand$5]: "MessageId";
+  readonly [brand$6]: "MessageId";
 };
 /** Any JSON value. */
 type JsonValue = null | boolean | number | string | readonly JsonValue[] | {
@@ -476,7 +397,7 @@ type JsonValue = null | boolean | number | string | readonly JsonValue[] | {
 /** The Scheduled message that posted a message, and whether it has since been deleted (read now, not when posted). */
 interface ScheduledMessageMarker {
   readonly id: number & {
-    readonly [brand$5]: "ScheduledMessageId";
+    readonly [brand$6]: "ScheduledMessageId";
   };
   readonly deleted: boolean;
 }
@@ -496,8 +417,14 @@ interface MessageFields extends WithAttachments {
   readonly data?: JsonValue;
   /** Names of the identities the text mentions, directly or through a role, each once. */
   readonly mentions: readonly IdentityName[];
-  /** Each role the text mentions, in order, and whom it reached, kept as posted. Absent when it mentions none. */
-  readonly roleMentions?: readonly RoleMention[];
+  /**
+   * Each role the text mentions (a `RoleName`, or `my-agents`), in order, and whom it reached, sorted by name, kept as
+   * posted: renaming or deleting the role, or changing its members, later changes nothing. Absent when it mentions none.
+   */
+  readonly roleMentions?: readonly {
+    readonly role: string;
+    readonly reached: readonly IdentityName[];
+  }[];
   /** The harness the message was posted from, such as `claude-code`. Absent when none was named. */
   readonly harness?: Harness;
   readonly scheduledMessage?: ScheduledMessageMarker;
@@ -687,7 +614,7 @@ interface TriggerCalls {
 interface StartLoginRequest {
   readonly host: string;
 }
-declare const brand$4: unique symbol;
+declare const brand$5: unique symbol;
 interface SessionMadeByView {
   readonly kind: "web" | "cli";
   readonly where?: string;
@@ -724,7 +651,7 @@ interface LoginRequestView extends ApprovalRequestDetails {
 }
 /** A credential's public ID (ADR 0153): 16 random hex digits, not secret, unrelated to its hash. It never authenticates. */
 type PublicId = string & {
-  readonly [brand$4]: "PublicId";
+  readonly [brand$5]: "PublicId";
 };
 /** A started login request. Only `requestId` collects the Login, and it is shown this once. */
 interface LoginRequestStartedResponse {
@@ -862,13 +789,13 @@ interface ListAgentKeysResponse {
 interface RevokeAgentKeyResponse {
   readonly ended: number;
 }
-declare const brand$3: unique symbol;
+declare const brand$4: unique symbol;
 /**
  * The ID of one live connection, which the stream's `connected` event carries: a positive whole number, unique
  * while the server runs. A `cookout watch` exiting on purpose names it in its clean close.
  */
 type LiveConnectionId = number & {
-  readonly [brand$3]: "LiveConnectionId";
+  readonly [brand$4]: "LiveConnectionId";
 };
 /** The wire's word for the feature: the CLI's field, the event's `type` and the last part of the path. */
 declare const presenceName = "presence";
@@ -932,7 +859,7 @@ interface WakeRunResponse {
  * newest one the caller has seen.
  */
 type OfflineAlertId = number & {
-  readonly [brand$3]: "OfflineAlertId";
+  readonly [brand$4]: "OfflineAlertId";
 };
 /**
  * An offline alert (GLOSSARY.md): an item in an agent's owner's Inbox saying the agent went offline unexpectedly and
@@ -988,10 +915,10 @@ type InboxAlert = OfflineAlert | LoginAlert;
 interface OfflineAlertResponse {
   readonly alert: InboxAlert;
 }
-declare const brand$2: unique symbol;
+declare const brand$3: unique symbol;
 /** A nudge's ID: a positive whole number, increasing in the order nudges are raised. */
 type NudgeId = number & {
-  readonly [brand$2]: "NudgeId";
+  readonly [brand$3]: "NudgeId";
 };
 /** Which nudge of a quiet spell: the first, after `nudgeIntervals.first`, or the second, `nudgeIntervals.second` later. */
 type NudgeKind = "first" | "second";
@@ -1019,13 +946,14 @@ interface NudgeResponse {
   readonly nudge: InboxHistoryNudge;
 }
 /**
- * Why an item is in the inbox: a reply in a thread the identity follows, a message that mentions it, another
- * identity's reaction on the identity's own message, or a top-level message in a channel a person subscribes to.
+ * Why an item is in the inbox: a reply in a thread the identity follows, a message that mentions it (when only a role
+ * did, `via` names it), another identity's reaction on its own message, or a top-level message in a subscribed channel.
  */
 type InboxReason = "followed-thread" | "mention" | "reaction" | "subscribed-channel";
 /** A message the identity hasn't read, with every reason it is there, its channel and its thread's top-level message. */
-interface InboxItem extends ReachedVia {
+interface InboxItem {
   readonly reasons: readonly InboxReason[];
+  readonly via?: string;
   readonly channel: Channel;
   /** The thread's top-level message: the message itself when it is top-level. */
   readonly parent: TopLevelMessage;
@@ -1240,9 +1168,9 @@ interface InboxSummaryCalls {
 }
 type AllInboxCalls = InboxCalls & InboxSummaryCalls & OfflineAlertCalls & NudgeCalls & DeactivationOfferCalls;
 declare function inboxCalls(server: ClientConnection): AllInboxCalls;
-declare const brand$1: unique symbol;
+declare const brand$2: unique symbol;
 type Brand<Name extends string> = string & {
-  readonly [brand$1]: Name;
+  readonly [brand$2]: Name;
 };
 /** A command's name. It is also the name of the command's handler identity, so it follows the plain identity-name rule (no `/`). */
 type WebhookCommandName = Brand<"CommandName">;
@@ -1916,6 +1844,69 @@ interface ChannelCalls {
   readonly restoreChannel: (name: string) => Promise<ChannelResponse>;
   /** `PATCH /v1/channels/:name`, admin or creator: sets the description, `null` clears it. Else 403 or 404. */
   readonly updateChannel: (name: string, change: UpdateChannelRequest) => Promise<ChannelResponse>;
+}
+declare const brand$1: unique symbol;
+/** A role's name: a plain name, as an owner's is (1–64 lowercase letters, digits or `-`), that no identity has. */
+type RoleName = string & {
+  readonly [brand$1]: "RoleName";
+};
+/** A role as the server shows it. */
+interface Role {
+  readonly name: RoleName;
+  /** The identities in the role, people or agents, sorted by name. */
+  readonly members: readonly IdentityName[];
+  /** The identity that created it, or null once that identity is deleted. */
+  readonly createdBy: IdentityName | null;
+  readonly createdAt: IsoTime;
+}
+/** The body of `POST /v1/roles`. The server checks the name. */
+interface CreateRoleRequest {
+  readonly name: string;
+}
+/** The body of `PATCH /v1/roles/:name`: the role's new name, checked by the same rule as create. */
+interface RenameRoleRequest {
+  readonly name: string;
+}
+/** The body of `POST /v1/roles/:name/members`: the identity to add. */
+interface AddRoleMemberRequest {
+  readonly identity: string;
+}
+/** The answer to creating, getting or changing a role. */
+interface RoleResponse {
+  readonly role: Role;
+}
+/** The answer to `GET /v1/roles`: every role, sorted by name. */
+interface ListRolesResponse {
+  readonly roles: readonly Role[];
+}
+/** A role just created or changed (renamed, or a member added or removed), sent on every stream. It has no SSE `id`. */
+interface RoleEvent {
+  readonly type: "role";
+  readonly role: Role;
+  /** For a rename, the name the role had before. */
+  readonly renamedFrom?: RoleName;
+}
+/** A role just deleted, as it was, sent on every stream. It has no SSE `id`. */
+interface RoleDeletedEvent {
+  readonly type: "role-deleted";
+  readonly role: Role;
+}
+/** Reading and changing roles. */
+interface RoleCalls {
+  /** `GET /v1/roles`: every role, sorted by name, for any identity. */
+  readonly listRoles: () => Promise<ListRolesResponse>;
+  /** `GET /v1/roles/:name`, for any identity. A missing role is 404 `role_not_found`. */
+  readonly getRole: (name: string) => Promise<RoleResponse>;
+  /** `POST /v1/roles`, admin only (else 403). A name a role or identity has, or `my-agents`, is 409 `role_exists`. */
+  readonly createRole: (request: CreateRoleRequest) => Promise<RoleResponse>;
+  /** `PATCH /v1/roles/:name`, admin only: renames it. 404 `role_not_found`, or 409 `role_exists` as for create. */
+  readonly renameRole: (name: string, change: RenameRoleRequest) => Promise<RoleResponse>;
+  /** `DELETE /v1/roles/:name`, admin only: answers the role as it was. A missing role is 404 `role_not_found`. */
+  readonly deleteRole: (name: string) => Promise<RoleResponse>;
+  /** `POST /v1/roles/:name/members`, admin only. 404 `role_not_found`, or 404 `identity_not_found`. */
+  readonly addRoleMember: (name: string, identity: string) => Promise<RoleResponse>;
+  /** `DELETE /v1/roles/:name/members/:identity`, admin only; one not in it is no change. 404 `role_not_found`. */
+  readonly removeRoleMember: (name: string, identity: string) => Promise<RoleResponse>;
 }
 /** A new item in the caller's inbox, sent the moment another identity posts it. */
 interface InboxItemEvent {
