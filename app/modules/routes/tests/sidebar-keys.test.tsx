@@ -62,7 +62,7 @@ it("↑ and ↓ move between the sidebar's links, stopping at the ends, and do n
   focusCollapse();
   pressed({ key: "ArrowDown" });
 
-  expect([...moved, focusedName()]).toStrictEqual(["People & agents", "cookout", "Collapse sidebar"]);
+  expect([...moved, focusedName()]).toStrictEqual(["Members", "cookout", "Collapse sidebar"]);
 
   close();
 });

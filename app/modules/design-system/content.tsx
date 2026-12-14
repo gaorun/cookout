@@ -7,6 +7,8 @@
  * - `PresenceDot` is filled in the online colour while online, a hollow grey ring while offline, a ring in the accent with a dot in its middle for the owner's warning ("Offline, went offline unexpectedly"), named for a screen reader and as a tooltip ("Offline, last seen 5 minutes ago"), as a `Suggestions` option shows it beside the name.
  * - `Author` is a message's avatar and name (a display name, with the `@name` muted beside it), with an `agent` tag for an agent.
  * - `Tag` is one such small tag, such as `admin`.
+ * - `RoleChips` is a named list of an identity's roles, each a small rounded chip of its name after an `@` icon (the name itself drawn without `@`); with no roles it draws nothing.
+ * - `RoleRow` is a link to a role in a list: an `@` icon, its name with any `automatic` tag, a muted detail line (its member count and who created it), and its members' tiny avatars, highlighted when open.
  * - `IdentityLink` is the logged-in identity's avatar and name as a link, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
  * - `ProfileFrame` is one identity's whole profile, filling its panel: its `Profile` pinned on top, then its `ProfileSections`.
@@ -47,6 +49,8 @@ export {
   Pill,
   Skeleton,
   Tag,
+  RoleChips,
+  RoleRow,
   IdentityLink,
   DateText,
   IdentityRow,
@@ -58,3 +62,4 @@ export {
   AvatarImages,
 } from "./lib/content.ts";
 export type { AvatarImage, AvatarImageSource } from "./lib/avatar-parts.ts";
+export type { RoleRowMember } from "./lib/members-parts.ts";

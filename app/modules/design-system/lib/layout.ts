@@ -30,3 +30,4 @@ export { WorkspaceColumn } from "./workspace-column.tsx";
 export { StatusBar } from "./status-bar.tsx";
 export { ListArea } from "./list-area.tsx";
 export { Toolbar } from "./toolbar.tsx";
+export { PageTabs } from "./page-tabs.tsx";

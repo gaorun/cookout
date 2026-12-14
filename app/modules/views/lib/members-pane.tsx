@@ -1,0 +1,47 @@
+import type { IdentitiesRoute, MembersRoute } from "./members-tab.ts";
+import type { Identity, IdentityName } from "../../sdk/index.ts";
+import type { Composer } from "../../composer/index.ts";
+import { IdentitiesPane } from "./identities-pane.tsx";
+import type { Keymap } from "../../keymap/index.ts";
+import type { Layout } from "../../layout/index.ts";
+import type { ReactNode } from "react";
+import { RolesPane } from "./roles-pane.tsx";
+import { identitiesTabOf } from "./members-tab.ts";
+import { pageOf } from "../../paths/index.ts";
+
+interface MembersPaneProps {
+  readonly composer: Composer;
+  readonly everyone: readonly Identity[];
+  readonly keymap: Keymap;
+  readonly layout: Layout;
+  readonly me: IdentityName;
+  readonly route: MembersRoute;
+}
+
+function openOf(route: IdentitiesRoute): IdentityName | null {
+  if (route.name === "profile") {
+    return route.identity;
+  }
+  return null;
+}
+
+export function MembersPane(props: MembersPaneProps): ReactNode {
+  const { composer, everyone, me, route } = props;
+  if (route.name === "roles") {
+    return <RolesPane identities={composer.identities} me={me} open={null} />;
+  }
+  if (route.name === "role") {
+    return <RolesPane identities={composer.identities} me={me} open={route.role} />;
+  }
+  return (
+    <IdentitiesPane
+      identities={composer.identities}
+      keymap={props.keymap}
+      layout={props.layout}
+      me={me}
+      open={openOf(route)}
+      page={pageOf(route)}
+      tab={identitiesTabOf({ everyone, route })}
+    />
+  );
+}

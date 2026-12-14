@@ -1,6 +1,7 @@
 import type { Identities, IdentitiesClient, IdentityChange } from "./identities-slice.ts";
 import type { IdentityCalls, IdentityCallsClient } from "./identity-calls.ts";
 import type { LoginLink, LoginLinkClient } from "./login-link-part.ts";
+import type { Roles, RolesClient } from "./roles-slice.ts";
 import type { SessionClient, SessionPart } from "./session-part.ts";
 import type { SessionsClient, SessionsPart } from "./agent-sessions-part.ts";
 import type { SetupLink, SetupLinkClient } from "./setup-link-part.ts";
@@ -14,10 +15,12 @@ import { createSessionsPart } from "./agent-sessions-part.ts";
 import { createSetupLink } from "./setup-link-part.ts";
 import { createWebLogin } from "./web-login-part.ts";
 import { identitiesSlice } from "./identities-slice.ts";
+import { rolesSlice } from "./roles-slice.ts";
 
 type IdentityPartsClient = IdentitiesClient &
   IdentityCallsClient &
   LoginLinkClient &
+  RolesClient &
   SetupLinkClient &
   SessionClient &
   SessionsClient &
@@ -25,6 +28,7 @@ type IdentityPartsClient = IdentitiesClient &
 
 interface IdentityParts {
   readonly identities: Part<Identities, IdentityChange>;
+  readonly roles: Part<Roles>;
   readonly sessions: SessionsPart;
   readonly session: SessionPart;
   readonly identityCalls: IdentityCalls;
@@ -47,6 +51,7 @@ function identityPartsOf({ changed, client, url }: IdentityPartsOptions): Identi
     identities,
     identityCalls: createIdentityCalls({ client, identities, sessions }),
     loginLink: createLoginLink({ client, loggedIn: session.loggedIn }),
+    roles: createPart({ changed, client, slice: rolesSlice }),
     session,
     sessions,
     setupLink: createSetupLink({ client, loggedIn: session.loggedIn }),
@@ -56,6 +61,7 @@ function identityPartsOf({ changed, client, url }: IdentityPartsOptions): Identi
 
 export type { AgentSessions, Sessions } from "./agent-sessions-part.ts";
 export type { Identities } from "./identities-slice.ts";
+export type { Roles } from "./roles-slice.ts";
 export type { IdentityCalls } from "./identity-calls.ts";
 export type { SessionState } from "./session-part.ts";
 export type { LoginLink, LoginLinkState } from "./login-link-part.ts";

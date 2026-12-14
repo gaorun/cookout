@@ -13,6 +13,8 @@ export { Notice } from "./notice.tsx";
 export { Pill } from "./pill.tsx";
 export { Skeleton } from "./skeleton.tsx";
 export { Tag } from "./tag.tsx";
+export { RoleChips } from "./role-chips.tsx";
+export { RoleRow } from "./role-row.tsx";
 export { IdentityLink } from "./identity-link.tsx";
 export { DateText } from "./date-text.tsx";
 export { IdentityRow } from "./identity-row.tsx";

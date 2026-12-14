@@ -14,9 +14,11 @@ import { useSidebarCounts } from "./use-unread-levels.ts";
 
 const TEXT = {
   channels: "Channels",
-  people: "People & agents",
+  members: "Members",
   views: "Views",
 } as const;
+
+const MEMBERS: ReadonlySet<Route["name"]> = new Set(["people", "agents", "profile", "roles", "role"]);
 
 interface SidebarLinksProps {
   readonly creation: ChannelCreation;
@@ -37,10 +39,10 @@ export function SidebarLinks(props: SidebarLinksProps): ReactNode {
       <NavList label={TEXT.views}>
         <InboxLink active={route.name === "inbox"} counts={counts.inbox} />
         <NavLink
-          active={route.name === "people" || route.name === "profile"}
+          active={MEMBERS.has(route.name)}
           href={hrefOf({ name: "people" })}
           icon="people"
-          label={TEXT.people}
+          label={TEXT.members}
           marked={false}
         />
       </NavList>
