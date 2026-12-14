@@ -5,6 +5,7 @@ import { IdentitiesPane } from "./identities-pane.tsx";
 import type { Keymap } from "../../keymap/index.ts";
 import type { Layout } from "../../layout/index.ts";
 import type { ReactNode } from "react";
+import type { RoleEditing } from "../../board/index.ts";
 import { RolesPane } from "./roles-pane.tsx";
 import { identitiesTabOf } from "./members-tab.ts";
 import { pageOf } from "../../paths/index.ts";
@@ -15,6 +16,7 @@ interface MembersPaneProps {
   readonly keymap: Keymap;
   readonly layout: Layout;
   readonly me: IdentityName;
+  readonly roleEditing: RoleEditing;
   readonly route: MembersRoute;
 }
 
@@ -26,12 +28,12 @@ function openOf(route: IdentitiesRoute): IdentityName | null {
 }
 
 export function MembersPane(props: MembersPaneProps): ReactNode {
-  const { composer, everyone, me, route } = props;
+  const { composer, everyone, me, roleEditing, route } = props;
   if (route.name === "roles") {
-    return <RolesPane identities={composer.identities} me={me} open={null} />;
+    return <RolesPane identities={composer.identities} me={me} open={null} roleEditing={roleEditing} />;
   }
   if (route.name === "role") {
-    return <RolesPane identities={composer.identities} me={me} open={route.role} />;
+    return <RolesPane identities={composer.identities} me={me} open={route.role} roleEditing={roleEditing} />;
   }
   return (
     <IdentitiesPane

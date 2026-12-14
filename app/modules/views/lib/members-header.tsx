@@ -11,6 +11,7 @@ interface MembersHeaderProps {
   readonly creation: AgentCreation;
   readonly description: string;
   readonly tab: MembersTab;
+  readonly children?: ReactNode;
 }
 
 export function MembersHeader(props: MembersHeaderProps): ReactNode {
@@ -19,6 +20,7 @@ export function MembersHeader(props: MembersHeaderProps): ReactNode {
     <>
       <PaneHeader description={props.description} sans title={TEXT.title}>
         {tab === "agents" && <CreateAgentButton creation={props.creation} />}
+        {props.children}
       </PaneHeader>
       <MembersTabs tab={tab} />
     </>

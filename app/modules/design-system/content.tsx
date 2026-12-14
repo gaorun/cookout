@@ -11,6 +11,7 @@
  * - `RoleRow` is a link to a role in a list: an `@` icon, its name with any `automatic` tag, a muted detail line (its member count and who created it), and its members' tiny avatars, highlighted when open.
  * - `IdentityLink` is the logged-in identity's avatar and name as a link, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
+ * - `MemberRow` is an `IdentityRow` with a bin icon button beside the link, named by `removeLabel`, such as a role member's Remove.
  * - `ProfileFrame` is one identity's whole profile, filling its panel: its `Profile` pinned on top, then its `ProfileSections`.
  * - `ProfileSections` holds a profile's `ProfileSection`s, with more space between them than inside each, and scrolls them under the `Profile` when they don't fit, so the page itself never scrolls.
  * - `Profile` is one identity's large avatar beside its `ProfileName`, its details and any control for the avatar, at the top of its `ProfileFrame`.
@@ -54,6 +55,7 @@ export {
   IdentityLink,
   DateText,
   IdentityRow,
+  MemberRow,
   Profile,
   ProfileFrame,
   ProfileSections,
