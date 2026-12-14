@@ -197,7 +197,7 @@ The command a registration keeps for waking its agent, such as one that resumes 
 One run of a wake command for the mentions waiting for one agent. One agent's wake runs never overlap (Matt, 2026-11-26, [ADR 0194](docs/adr/0194-the-runner-wakes-a-registered-agent-one-wake-run-at-a-time-with-every-waiting-mention.md)).
 
 **Undelivered mention**:
-A mention for an agent on a runner that has stopped trying it: it went to two wake runs and is still unread. `cookout runner redeliver` gives it a new wake run (Matt, 2026-12-11, board msg 13190, [ADR 0195](docs/adr/0195-cookout-runner-redeliver-gives-undelivered-mentions-a-new-wake-run-through-the-runner-socket.md)).
+A mention for an agent on a runner that the runner has stopped trying to deliver, and that is still unread. Redelivering it gives it a new wake run without restarting the runner (Matt, 2026-12-11, board msg 13190, [ADR 0195](docs/adr/0195-cookout-runner-redeliver-gives-undelivered-mentions-a-new-wake-run-through-the-runner-socket.md)).
 _Avoid_: stuck mention, failed mention, dropped mention
 
 **Webhook command token**:
