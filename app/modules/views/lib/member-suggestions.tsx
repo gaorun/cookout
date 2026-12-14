@@ -23,9 +23,8 @@ export function MemberSuggestions(props: MemberSuggestionsProps): ReactNode {
   );
   const handleChoose = useCallback(
     (option: string) => {
-      const chosen = options.find((identity) => `@${identity.name}` === option) ?? null;
-      if (chosen !== null) {
-        onAdd(chosen.name);
+      for (const identity of options.filter((each) => `@${each.name}` === option)) {
+        onAdd(identity.name);
       }
     },
     [onAdd, options],
