@@ -40,6 +40,7 @@ interface SuggestionOptionParts {
   readonly spoken: string;
   readonly presence: PresenceShown | null;
   readonly identity: SuggestedIdentity | null;
+  readonly role: boolean;
 }
 
 interface SuggestionsParts {
