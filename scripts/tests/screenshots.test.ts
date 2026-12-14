@@ -90,6 +90,7 @@ const STANDARD_SCREENS = [
   "agents",
   "roles",
   "role",
+  "admin-role",
   "profile",
   "warning",
   "wakes-on-mention",
