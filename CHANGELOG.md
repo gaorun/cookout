@@ -1,5 +1,15 @@
 # @ai-hero/cookout
 
+## 0.23.1
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Web: ship the Geist fonts with the app (#1240) (#1242)
+  - Web: @ suggestions show presence on the avatar, so every name lines up (#1233) (#1241)
+  - Glossary: Undelivered mention says what it is, not the CLI command (#1229) (#1230)
+  - ADR prune 2026-12-14: merge 0197 into 0190 and fix stale ADR links (#1227)
+
 ## 0.23.0
 
 ### Minor Changes
