@@ -1,4 +1,5 @@
 const UNDO_MOVING_OVER: readonly string[] = [
+  "ALTER TABLE messages DROP COLUMN role_mentions",
   "DROP TABLE role_members, roles",
   "ALTER TABLE identities RENAME COLUMN no_reply TO feeder",
   "ALTER TABLE channels DROP COLUMN created_by",
