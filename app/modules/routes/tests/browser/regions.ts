@@ -38,6 +38,10 @@ export function inProfile(page: Page): Locator {
   return page.getByRole("complementary", { exact: true, name: "Profile" });
 }
 
+export function inRolePanel(page: Page): Locator {
+  return page.getByRole("complementary", { exact: true, name: "Role" });
+}
+
 export function inTopBar(page: Page): Locator {
   return page.getByRole("banner", { exact: true, name: "Top bar" });
 }

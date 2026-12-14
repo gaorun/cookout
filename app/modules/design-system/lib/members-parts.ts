@@ -1,3 +1,5 @@
+import type { IdentityRowParts } from "./parts.ts";
+
 interface PageTab {
   readonly href: string;
   readonly label: string;
@@ -28,4 +30,9 @@ interface RoleRowParts {
   readonly active: boolean;
 }
 
-export type { PageTab, PageTabsParts, RoleChipsParts, RoleRowMember, RoleRowParts };
+interface MemberRowParts extends IdentityRowParts {
+  readonly removeLabel: string;
+  readonly onRemove: () => void;
+}
+
+export type { MemberRowParts, PageTab, PageTabsParts, RoleChipsParts, RoleRowMember, RoleRowParts };

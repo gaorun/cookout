@@ -6,6 +6,7 @@ import { MembersPane } from "./members-pane.tsx";
 import { MembersPanels } from "./members-panels.tsx";
 import type { MembersRoute } from "./members-tab.ts";
 import type { ReactNode } from "react";
+import type { RoleEditing } from "../../board/index.ts";
 import { useSyncExternalStore } from "react";
 
 interface MembersProps {
@@ -13,6 +14,7 @@ interface MembersProps {
   readonly keymap: Keymap;
   readonly layout: Layout;
   readonly me: IdentityName;
+  readonly roleEditing: RoleEditing;
   readonly route: MembersRoute;
 }
 
@@ -27,9 +29,17 @@ export function MembersView(props: MembersProps): ReactNode {
         layout={props.layout}
         me={me}
         everyone={everyone}
+        roleEditing={props.roleEditing}
         route={route}
       />
-      <MembersPanels composer={composer} everyone={everyone} keymap={keymap} me={me} route={route} />
+      <MembersPanels
+        composer={composer}
+        everyone={everyone}
+        keymap={keymap}
+        me={me}
+        roleEditing={props.roleEditing}
+        route={route}
+      />
     </>
   );
 }

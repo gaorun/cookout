@@ -5,6 +5,7 @@ import type {
   IdentityParts,
   IdentityPartsClient,
   LoginLink,
+  RoleCalls,
   Roles,
   SessionState,
   SetupLink,
@@ -61,6 +62,7 @@ interface BoardStore extends OwnShowing, Linked {
   readonly toggle: (toggle: Toggle) => void;
   readonly subscribeShowingSessions: (agent: IdentityName) => Subscribe;
   readonly identityCalls: IdentityCalls;
+  readonly roleCalls: RoleCalls;
   readonly inboxCalls: InboxCalls;
   readonly session: Session;
 }
@@ -248,6 +250,7 @@ function createBoardStore(options: BoardStoreOptions): BoardStore {
     ...linkedTo(options.live),
     identityCalls,
     inboxCalls: parts.inboxCalls,
+    roleCalls: parts.roleCalls,
     session: { ...sessionCalls(parts), snapshot: () => snapshotOf().session, subscribe: subscribers.session },
     snapshot: snapshotOf,
     subscribe,

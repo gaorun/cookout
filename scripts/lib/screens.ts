@@ -141,6 +141,7 @@ const SCREENS: readonly Screen[] = [
   { hash: "#/agents", name: "agents", text: "release-bot" },
   { hash: "#/roles", name: "roles", text: "Automatic" },
   { hash: "#/roles/my-agents", name: "role", text: "triage-agent" },
+  { admin: true, hash: "#/roles/reviewers", name: "admin-role", text: "Rename" },
   { hash: "#/people/release-bot", name: "profile", text: "Agent · owned by ada" },
   { hash: "#/people/triage-agent", name: "warning", text: "Went offline unexpectedly" },
   { hash: "#/people/release-bot", name: "wakes-on-mention", text: "Wakes on mention" },

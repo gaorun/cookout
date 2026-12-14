@@ -48,6 +48,7 @@ export function RoutePanes(props: RoutePanesProps): ReactNode {
         keymap={stores.keymap}
         layout={stores.layout}
         me={props.me}
+        roleEditing={stores.roleEditing}
         route={route}
       />
     );
