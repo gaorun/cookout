@@ -40,19 +40,18 @@ function hrefOfRole(name: RoleName): string {
   return hrefOf({ name: "role", role: name });
 }
 
-function myAgentsRow(everyone: readonly Identity[], me: IdentityName): RoleRowShown | null {
-  if (!isRoleName(reservedRoleName)) {
-    return null;
-  }
+function myAgentsRows(everyone: readonly Identity[], me: IdentityName): readonly RoleRowShown[] {
   const names = myAgentsOf({ everyone, me }).map((identity) => identity.name);
-  return {
-    automatic: TEXT.automatic,
-    detail: countOf(names.length),
-    href: hrefOfRole(reservedRoleName),
-    memberNames: names,
-    members: facesOf(names, everyone),
-    name: reservedRoleName,
-  };
+  return [reservedRoleName]
+    .filter((name) => isRoleName(name))
+    .map((name) => ({
+      automatic: TEXT.automatic,
+      detail: countOf(names.length),
+      href: hrefOfRole(name),
+      memberNames: names,
+      members: facesOf(names, everyone),
+      name,
+    }));
 }
 
 function detailOf(role: Role): string {
@@ -74,12 +73,8 @@ function rowOf(role: Role, everyone: readonly Identity[]): RoleRowShown {
 }
 
 function roleRowsOf({ everyone, me, roles }: RowsOf): readonly RoleRowShown[] {
-  const automatic = myAgentsRow(everyone, me);
   const rows = roles.map((role) => rowOf(role, everyone));
-  if (automatic === null) {
-    return rows;
-  }
-  return [...rows, automatic].toSorted((first, second) => first.name.localeCompare(second.name));
+  return [...rows, ...myAgentsRows(everyone, me)].toSorted((first, second) => first.name.localeCompare(second.name));
 }
 
 export { roleRowsOf };

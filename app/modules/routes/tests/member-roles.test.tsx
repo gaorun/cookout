@@ -194,3 +194,36 @@ it("opening a role shows its members read-only, and my-agents is your own agents
 
   await close();
 });
+
+async function orphaned(prefix: string): Promise<void> {
+  const maker = await newIdentity({ kind: "human", name: `${prefix}-maker` });
+  await adminClient().makeAdmin(`${prefix}-maker`);
+  await maker.client.createRole({ name: `${prefix}-orphans` });
+  await adminClient().deleteIdentity(`${prefix}-maker`);
+}
+
+it("a role whose creator was deleted shows no creator", { timeout: 10_000 }, async () => {
+  expect.hasAssertions();
+
+  const crew = await crewOf("web-role-orphan");
+  const { prefix } = crew;
+  await orphaned(prefix);
+  const close = await openLive(crew, "#/roles");
+  await waitFor(() => roleRow(`${prefix}-orphans`));
+
+  expect(rowShown(`${prefix}-orphans`)).toStrictEqual([`@${prefix}-orphans0 members`, NONE]);
+
+  await close();
+});
+
+it("opening a role nobody has says it is unknown", { timeout: 10_000 }, async () => {
+  expect.hasAssertions();
+
+  const crew = await crewOf("web-role-unknown");
+  const close = await openLive(crew, `#/roles/${crew.prefix}-nobody`);
+  const panel = await screen.findByRole("complementary", { name: "Role" });
+
+  await expect(within(panel).findByText("Unknown role")).resolves.toBeInstanceOf(HTMLElement);
+
+  await close();
+});

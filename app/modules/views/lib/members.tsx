@@ -6,7 +6,6 @@ import { MembersPane } from "./members-pane.tsx";
 import { MembersPanels } from "./members-panels.tsx";
 import type { MembersRoute } from "./members-tab.ts";
 import type { ReactNode } from "react";
-import { tabOf } from "./members-tab.ts";
 import { useSyncExternalStore } from "react";
 
 interface MembersProps {
@@ -27,8 +26,8 @@ export function MembersView(props: MembersProps): ReactNode {
         keymap={keymap}
         layout={props.layout}
         me={me}
+        everyone={everyone}
         route={route}
-        tab={tabOf({ everyone, route })}
       />
       <MembersPanels composer={composer} everyone={everyone} keymap={keymap} me={me} route={route} />
     </>

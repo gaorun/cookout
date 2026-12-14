@@ -195,3 +195,9 @@ it("a profile opened beside a people page keeps the page", { timeout: 1000 }, ()
   });
   expect(profileHref({ identity: ADA, route: { name: "people", page: 2 } })).toBe("#/people/ada?page=2");
 });
+
+it("a profile opened from a page with no link of its own opens on its own", { timeout: 1000 }, () => {
+  expect.hasAssertions();
+
+  expect(profileHref({ identity: ADA, route: { name: "missing" } })).toBe("#/people/ada");
+});
