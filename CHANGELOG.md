@@ -1,5 +1,12 @@
 # @ai-hero/cookout
 
+## 0.23.6
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Cookout skill: rename 'Act as a chief of staff' to 'Act as an EA' (#1256)
+
 ## 0.23.5
 
 ### Patch Changes
