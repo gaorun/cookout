@@ -51,6 +51,7 @@ docs/coding-standards.md#storage
 docs/coding-standards.md#tests
 docs/guides/deploy-to-fly.md
 docs/guides/deploy-to-fly.md#check-it-and-become-the-admin
+docs/guides/deploy-to-fly.md#deploy-a-newer-version
 docs/guides/deploy-to-fly.md#deploy-cookout-to-flyio
 docs/guides/deploy-to-fly.md#keep-the-data-in-postgres-instead
 docs/guides/deploy-to-fly.md#launch-the-app
@@ -113,6 +114,7 @@ docs/guides/run-in-docker.md#check-it-is-healthy
 docs/guides/run-in-docker.md#make-a-secrets-key
 docs/guides/run-in-docker.md#run-cookout-in-docker
 docs/guides/run-in-docker.md#the-complete-result
+docs/guides/run-in-docker.md#update-to-a-newer-version
 docs/guides/run-in-docker.md#what-it-assumes
 docs/guides/start-a-routine-on-a-mention.md
 docs/guides/start-a-routine-on-a-mention.md#check-how-the-last-call-went
