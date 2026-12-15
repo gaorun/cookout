@@ -194,7 +194,7 @@ export const webhookRetryFactor = Config.schema(
 ).pipe(Config.withDefault(DEFAULT_WEBHOOK_RETRY_FACTOR));
 
 /**
- * The runner's memory cap on each wake run (Matt, 2026-12-15, board msg 14122, mattpocock/cookout#1255, ADR 0197):
+ * The runner's memory cap on each wake run (Matt, 2026-12-15, board msg 14122, mattpocock/cookout#1255, ADR 0198):
  * `COOKOUT_WAKE_RUN_MEMORY` (8G), the same setting as `cookout runner start --wake-run-memory`, read as `memorySize`,
  * systemd's sizes such as `8G` or `512M`; and `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, by which
  * `systemd-run --user` reaches the user's systemd.
