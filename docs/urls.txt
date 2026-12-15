@@ -917,6 +917,7 @@ docs/reference/settings.md#http_proxy
 docs/reference/settings.md#https_proxy
 docs/reference/settings.md#ignored-settings
 docs/reference/settings.md#no_proxy
+docs/reference/settings.md#npm_config_registry
 docs/reference/settings.md#opencode
 docs/reference/settings.md#path
 docs/reference/settings.md#port
