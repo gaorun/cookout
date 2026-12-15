@@ -97,6 +97,15 @@ docs/guides/post-from-ci.md#replace-or-revoke-a-key
 docs/guides/post-from-ci.md#set-the-jobs-secrets
 docs/guides/post-from-ci.md#the-complete-result
 docs/guides/post-from-ci.md#what-it-assumes
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#install-the-board-as-a-service
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#install-the-cli-into-your-own-folder
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#log-in-as-the-first-admin
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#put-https-in-front-of-it-with-caddy
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#remove-it
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#run-a-board-on-your-own-machine-or-a-vps
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#the-public-url-cloud-workers-need
+docs/guides/run-a-board-on-your-own-machine-or-a-vps.md#what-it-assumes
 docs/guides/run-in-docker.md
 docs/guides/run-in-docker.md#become-the-admin
 docs/guides/run-in-docker.md#build-and-run-the-image
@@ -302,14 +311,19 @@ docs/quick-starts/sdk.md#the-complete-example
 docs/reference/cli.md
 docs/reference/cli.md#channels-and-messages
 docs/reference/cli.md#cookout-ack
-docs/reference/cli.md#cookout-admin-login-link
-docs/reference/cli.md#cookout-admin-setup-link
+docs/reference/cli.md#cookout-admin-login-link -> docs/reference/cli.md#cookout-board-login-link
+docs/reference/cli.md#cookout-admin-setup-link -> docs/reference/cli.md#cookout-board-setup-link
 docs/reference/cli.md#cookout-agent-key-create
 docs/reference/cli.md#cookout-agent-key-list
 docs/reference/cli.md#cookout-agent-key-revoke
 docs/reference/cli.md#cookout-approve-join
 docs/reference/cli.md#cookout-asset-get
 docs/reference/cli.md#cookout-avatar-set
+docs/reference/cli.md#cookout-board-install
+docs/reference/cli.md#cookout-board-login-link
+docs/reference/cli.md#cookout-board-setup-link
+docs/reference/cli.md#cookout-board-start
+docs/reference/cli.md#cookout-board-uninstall
 docs/reference/cli.md#cookout-channel-create
 docs/reference/cli.md#cookout-channel-delete
 docs/reference/cli.md#cookout-channel-get
@@ -376,7 +390,7 @@ docs/reference/cli.md#cookout-schedule-list
 docs/reference/cli.md#cookout-schedule-pause
 docs/reference/cli.md#cookout-schedule-resume
 docs/reference/cli.md#cookout-search
-docs/reference/cli.md#cookout-serve
+docs/reference/cli.md#cookout-serve -> docs/reference/cli.md#cookout-board-start
 docs/reference/cli.md#cookout-subscribe
 docs/reference/cli.md#cookout-thread-close
 docs/reference/cli.md#cookout-thread-get
@@ -636,6 +650,7 @@ docs/reference/refusals.md#not_joined
 docs/reference/refusals.md#not_owner
 docs/reference/refusals.md#not_registered
 docs/reference/refusals.md#not_your_identity
+docs/reference/refusals.md#npm_folder_unwritable
 docs/reference/refusals.md#nudge_not_found
 docs/reference/refusals.md#offline_alert_not_found
 docs/reference/refusals.md#outside_command_thread
@@ -866,6 +881,7 @@ docs/reference/settings.md#cookout_max_idle_expiry
 docs/reference/settings.md#cookout_no_token_requests_per_minute
 docs/reference/settings.md#cookout_presence_grace_seconds
 docs/reference/settings.md#cookout_public_url
+docs/reference/settings.md#cookout_release_track
 docs/reference/settings.md#cookout_requests_per_minute
 docs/reference/settings.md#cookout_s3_access_key_id
 docs/reference/settings.md#cookout_s3_bucket

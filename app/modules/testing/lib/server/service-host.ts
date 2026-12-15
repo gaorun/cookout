@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str } from "effect";
+import { Array as Arr, Boolean as Bool, Effect, FileSystem, Option, Path, String as Str } from "effect";
 import type { Scope } from "effect";
 import type { ServeLayers } from "../../../cli/server.ts";
 
@@ -10,6 +10,7 @@ interface Failing {
 interface ServiceHostOptions {
   readonly failing?: Failing;
   readonly linger?: boolean;
+  readonly npmFolderWritable?: boolean;
   readonly osRelease?: string;
   readonly platform: string;
   readonly wslConf?: string;
@@ -22,12 +23,14 @@ interface ServiceHost {
   readonly env: { readonly COOKOUT_STATE_DIR: string; readonly HOME: string; readonly PATH: string };
   readonly home: string;
   readonly host: RunnerHost;
+  readonly npmFolder: string;
   readonly stateFolder: string;
 }
 
 interface Folders {
   readonly bin: string;
   readonly log: string;
+  readonly npmPrefix: string;
   readonly root: string;
 }
 
@@ -36,10 +39,15 @@ type Needs = FileSystem.FileSystem | Path.Path | Scope.Scope;
 const EXECUTABLE = 0o755;
 const PRIVATE_FOLDER = 0o700;
 const TEST_UID = 501;
-const SERVICE_COMMANDS = ["launchctl", "loginctl", "systemctl"] as const;
+const SERVICE_COMMANDS = ["launchctl", "loginctl", "npm", "systemctl"] as const;
+const WRITABLE_BY_ALL = 0o777;
+const WRITABLE_BY_NONE = 0o555;
 const COOKOUT_ARGV = ["/opt/node/bin/node", "/opt/cookout/bin/cookout"];
 
-function lingerAnswer(command: string, options: ServiceHostOptions): string {
+function lingerAnswer(command: string, options: ServiceHostOptions, npmPrefix: string): string {
+  if (command === "npm") {
+    return `if [ "$1" = prefix ]; then echo '${npmPrefix}'; fi\n`;
+  }
   if (command !== "loginctl") {
     return "";
   }
@@ -52,10 +60,14 @@ function lingerAnswer(command: string, options: ServiceHostOptions): string {
 
 function fakeScript(
   command: string,
-  { log, options }: { readonly log: string; readonly options: ServiceHostOptions },
+  {
+    log,
+    npmPrefix,
+    options,
+  }: { readonly log: string; readonly npmPrefix: string; readonly options: ServiceHostOptions },
 ): string {
   const record = `#!/bin/sh\necho "${command} $*" >> '${log}'\n`;
-  const answered = `${record}${lingerAnswer(command, options)}`;
+  const answered = `${record}${lingerAnswer(command, options, npmPrefix)}`;
   return Option.match(
     Option.filter(Option.fromNullishOr(options.failing), (fails) => Str.startsWith(command)(fails.command)),
     {
@@ -81,9 +93,11 @@ const folders: Effect.Effect<Folders, never, Needs> = Effect.gen(function* makeF
   const root = yield* Effect.orDie(fs.makeTempDirectoryScoped({ prefix: "cookout-service-" }));
   const bin = path.join(root, "bin");
   const log = path.join(root, "calls.log");
+  const npmPrefix = path.join(root, "npm-global");
   yield* Effect.orDie(fs.makeDirectory(bin, { recursive: true }));
+  yield* Effect.orDie(fs.makeDirectory(path.join(npmPrefix, "lib", "node_modules"), { recursive: true }));
   yield* Effect.orDie(fs.writeFileString(log, ""));
-  return { bin, log, root };
+  return { bin, log, npmPrefix, root };
 });
 
 function fakeCommands(made: Folders, options: ServiceHostOptions): Effect.Effect<void, never, Needs> {
@@ -94,12 +108,31 @@ function fakeCommands(made: Folders, options: ServiceHostOptions): Effect.Effect
       SERVICE_COMMANDS,
       (command) =>
         Effect.orDie(
-          fs.writeFileString(path.join(made.bin, command), fakeScript(command, { log: made.log, options }), {
-            mode: EXECUTABLE,
-          }),
+          fs.writeFileString(
+            path.join(made.bin, command),
+            fakeScript(command, { log: made.log, npmPrefix: made.npmPrefix, options }),
+            {
+              mode: EXECUTABLE,
+            },
+          ),
         ),
       { concurrency: 1, discard: true },
     );
+  });
+}
+
+function fakeTools(made: Folders, options: ServiceHostOptions): Effect.Effect<string, never, Needs> {
+  return Effect.gen(function* writeFakeTools() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    yield* fakeCommands(made, options);
+    const folder = path.join(made.npmPrefix, "lib", "node_modules");
+    const mode = Bool.match(options.npmFolderWritable ?? true, {
+      onFalse: () => WRITABLE_BY_NONE,
+      onTrue: () => WRITABLE_BY_ALL,
+    });
+    yield* Effect.orDie(fs.chmod(folder, mode));
+    return folder;
   });
 }
 
@@ -133,7 +166,7 @@ function serviceHost(options: ServiceHostOptions): Effect.Effect<ServiceHost, ne
     const home = path.join(made.root, "home");
     const stateFolder = path.join(home, "state");
     yield* Effect.orDie(fs.makeDirectory(stateFolder, { mode: PRIVATE_FOLDER, recursive: true }));
-    yield* fakeCommands(made, options);
+    const npmFolder = yield* fakeTools(made, options);
     const host = yield* hostOn(made, options);
     const calls = Effect.provideService(callsIn(made.log), FileSystem.FileSystem, fs);
     return {
@@ -141,6 +174,7 @@ function serviceHost(options: ServiceHostOptions): Effect.Effect<ServiceHost, ne
       env: { COOKOUT_STATE_DIR: stateFolder, HOME: home, PATH: `${made.bin}:/usr/bin:/bin` },
       home,
       host,
+      npmFolder,
       stateFolder,
     };
   });
