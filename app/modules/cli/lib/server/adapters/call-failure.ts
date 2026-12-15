@@ -25,6 +25,8 @@ const cliErrorCodes = [
   "unsupported_platform",
   "wsl_systemd_off",
   "npm_folder_unwritable",
+  "not_an_npm_install",
+  "update_check_failed",
   "usage",
   "login_request_expired",
   "not_a_cookout",
