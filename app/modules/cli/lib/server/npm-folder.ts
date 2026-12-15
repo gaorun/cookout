@@ -45,17 +45,8 @@ const npmPrefix: Effect.Effect<string, CallFailure, ChildProcessSpawner.ChildPro
   },
 );
 
-function globalFolder(prefix: string): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> {
-  return Effect.gen(function* findGlobalFolder() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const modules = path.join(prefix, "lib", "node_modules");
-    const there = yield* Effect.orElseSucceed(fs.exists(modules), () => false);
-    if (there) {
-      return modules;
-    }
-    return prefix;
-  });
+function globalFolder(prefix: string): Effect.Effect<string, never, Path.Path> {
+  return Effect.map(Path.Path, (path) => path.join(prefix, "lib", "node_modules"));
 }
 
 const npmFolderWritable: Effect.Effect<void, CallFailure, Needs> = Effect.gen(function* checkNpmFolder() {

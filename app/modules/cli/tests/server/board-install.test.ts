@@ -163,6 +163,18 @@ it.effect("when npm's global folder isn't writable, board install says how to fi
   }).pipe(Effect.provide(commandLineServices)),
 );
 
+it.effect("when npm prefix -g fails, board install fails naming it and writes nothing", () =>
+  Effect.gen(function* npmPrefixFails() {
+    const failing = { command: NPM_PREFIX, stderr: "npm: config is broken" };
+    const { calls, result, text } = yield* installedOn({ ...linux.options, failing }, { file: UNIT_FILE });
+
+    expect(result).toMatchObject({ exitCode: EXIT_FAILURE, stderrJson: { error: { code: "service_command_failed" } } });
+    expect(result.stderr).toContain("npm: config is broken");
+    expect(text).toBe("");
+    expect(calls).toStrictEqual([NPM_PREFIX]);
+  }).pipe(Effect.provide(commandLineServices)),
+);
+
 it.effect("the service file holds the secrets key, so only its user can read it, and the key is never printed", () =>
   Effect.gen(function* privateUnit() {
     const fs = yield* FileSystem.FileSystem;

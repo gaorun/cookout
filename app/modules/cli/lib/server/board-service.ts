@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Option, Path, Redacted, String as Str } from "effect";
+import { Effect, FileSystem, Function as Fn, Option, Path, Redacted, String as Str } from "effect";
 import type { Installed, ServiceKind, Uninstalled } from "./user-service.ts";
 import { installService, uninstallService } from "./user-service.ts";
 import { isSecretsKey, newSecretsKey } from "../../../secrets/server.ts";
@@ -115,11 +115,11 @@ function boardInstall(settings: BoardSettings): Effect.Effect<BoardInstalled, Ca
     const path = yield* Path.Path;
     yield* npmFolderWritable;
     const data = yield* dataFolder;
-    const key = yield* Option.match(data, { onNone: () => Effect.succeed(NO_KEY), onSome: keyFor });
+    const key = yield* Option.match(data, { onNone: Fn.constant(Effect.succeed(NO_KEY)), onSome: keyFor });
     const installed = yield* installService(boardService(settings, key));
     const database = Option.getOrElse(
       Option.map(data, (folder) => path.join(folder, DATABASE)),
-      () => "",
+      Fn.constant(""),
     );
     return { ...installed, caddy: caddyLines(settings), database, track: settings.track };
   });
@@ -128,7 +128,7 @@ function boardInstall(settings: BoardSettings): Effect.Effect<BoardInstalled, Ca
 const boardUninstall: Effect.Effect<BoardUninstalled, CallFailure, Needs> = Effect.gen(function* uninstallBoard() {
   const removed = yield* uninstallService(boardService(UNINSTALL_SETTINGS, NO_KEY));
   const data = yield* dataFolder;
-  return { ...removed, kept: Option.getOrElse(data, () => "") };
+  return { ...removed, kept: Option.getOrElse(data, Fn.constant("")) };
 });
 
 export { boardInstall, boardUninstall };
