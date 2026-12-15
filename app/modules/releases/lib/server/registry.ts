@@ -1,6 +1,7 @@
-import { Config, Context, Effect, Layer, Record, Schema, String as Str } from "effect";
+import { Context, Effect, Layer, Record, Schema, String as Str } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import type { ReleaseTrack } from "../../index.ts";
+import { npmRegistry } from "../../../config/server.ts";
 import packageJson from "../../../../../package.json" with { type: "json" };
 import { releasePackage } from "../../index.ts";
 
@@ -16,7 +17,6 @@ class ReleaseRegistry extends Context.Service<ReleaseRegistry, ReleaseRegistrySe
   "@ai-hero/cookout/releases/lib/server/registry/ReleaseRegistry",
 ) {}
 
-const NPM_REGISTRY = "https://registry.npmjs.org";
 const DIST_TAGS = `/-/package/${encodeURIComponent(releasePackage)}/dist-tags`;
 const UNREACHABLE = "the npm registry couldn't be reached";
 const TRAILING_SLASH = /\/$/v;
@@ -51,10 +51,8 @@ function releaseRegistryAt(registry: string): Layer.Layer<ReleaseRegistry> {
   ).pipe(Layer.provide(FetchHttpClient.layer));
 }
 
-const npmRegistry = Effect.orDie(Config.String("npm_config_registry").pipe(Config.withDefault(NPM_REGISTRY)));
-
 const releaseRegistryLive: Layer.Layer<ReleaseRegistry> = Layer.unwrap(
-  Effect.map(npmRegistry, (registry) => releaseRegistryAt(Str.replace(TRAILING_SLASH, "")(registry))),
+  Effect.map(Effect.orDie(npmRegistry), (registry) => releaseRegistryAt(Str.replace(TRAILING_SLASH, "")(registry))),
 );
 
 export { ReleaseRegistry, RunningVersion, releaseRegistryLive };

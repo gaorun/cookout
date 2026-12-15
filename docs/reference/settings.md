@@ -174,13 +174,13 @@ The pages that may show the board in a frame, such as a self-hosted dashboard th
 
 Default `latest`. Accepts `latest` or `next`. Flag: `--track` on [`cookout board install`](cli.md#cookout-board-install), which writes it into the board's service.
 
-The Release track the board follows to update: `latest`, the versioned releases, or `next`, a snapshot of each commit Release moves main to. Each is an npm dist-tag of `@ai-hero/cookout`. Once a day, unless [`COOKOUT_UPDATE_CHECK`](#cookout_update_check) is `false`, the board reads that dist-tag's version from the npm registry, and when it is newer than the board's own version each admin gets one update alert in their Inbox, naming both versions ([ADR 0201](../adr/0201-the-board-checks-its-release-track-daily-and-tells-admins-in-the-inbox.md)).
+The Release track the board follows to update: `latest`, the versioned releases, or `next`, a snapshot of each commit Release moves main to. Each is an npm dist-tag of `@ai-hero/cookout`. Once a day, unless [`COOKOUT_UPDATE_CHECK`](#cookout_update_check) is `false`, the board reads that dist-tag's version from the npm registry, and when it is newer than the board's own version each admin gets one update alert in their Inbox, naming both versions ([ADR 0202](../adr/0202-the-board-checks-its-release-track-daily-and-tells-admins-in-the-inbox.md)).
 
 ### `COOKOUT_UPDATE_CHECK`
 
 Default `true`. Accepts `true`, `yes`, `on`, `y` or `1` for true, and `false`, `no`, `off`, `n` or `0` for false.
 
-Whether the board reads its [Release track](#cookout_release_track)'s version from the npm registry, once a day from when it starts. False turns the check off, for a board that may not call out to npm: it never calls the registry, and no admin gets an update alert. A registry that can't be reached posts nothing; the board tries again a day later. The registry is the one `npm_config_registry` names, as npm reads it, so a board behind a mirror reads the version from the registry `npm i -g` installs from; unset, it is `https://registry.npmjs.org`.
+Whether the board reads its [Release track](#cookout_release_track)'s version from the npm registry, once a day from when it starts. False turns the check off, for a board that may not call out to npm: it never calls the registry, and no admin gets an update alert. A registry that can't be reached posts nothing; the board tries again a day later. The registry is the one [`NPM_CONFIG_REGISTRY`](#npm_config_registry) names, so a board behind a mirror reads the version from the registry `npm i -g` installs from.
 
 ## The CLI and the SDK
 
@@ -288,7 +288,7 @@ Hosts the CLI reaches directly, past the proxy; `no_proxy` is read first.
 
 Default `https://registry.npmjs.org`. Accepts a URL.
 
-The npm registry `cookout update` and the daily new-version notice read the CLI's Release tracks (its `latest` and `next` dist-tags) from, the same setting npm reads.
+The npm registry `cookout update` and the daily new-version notice read the CLI's Release tracks (its `latest` and `next` dist-tags) from, and the board's [update check](#cookout_update_check) reads its own, the same setting npm reads.
 
 ### `COOKOUT_ALLOW_HUMAN`
 

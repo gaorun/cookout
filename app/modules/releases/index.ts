@@ -3,7 +3,7 @@
  * SDK, the web and the CLI. A version is `major.minor.patch`, with, for a `next` snapshot, a prerelease after `-` that
  * names its time and commit, as `0.23.7-next-20261215124400-7677c30a1b2c` (ADR 0197). `isNewerVersion` orders two
  * versions, `whatsNewLink` names where a version's changes are read, and `updateCommand` the command that installs it
- * (mattpocock/cookout#1263, ADR 0201).
+ * (mattpocock/cookout#1263, ADR 0202).
  */
 
 const REPOSITORY = "https://github.com/mattpocock/cookout";

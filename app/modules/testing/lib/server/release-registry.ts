@@ -58,7 +58,7 @@ function registryAt(
   if (url === null) {
     return Effect.succeed(Context.empty());
   }
-  const npm = ConfigProvider.fromEnv({ env: { npm_config_registry: url } });
+  const npm = ConfigProvider.fromEnv({ env: { NPM_CONFIG_REGISTRY: url } });
   return Effect.provideService(Layer.build(releaseRegistryLive), ConfigProvider.ConfigProvider, npm);
 }
 
