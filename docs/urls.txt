@@ -1000,7 +1000,8 @@ docs/web-components.md#one-component-shown
 docs/web-components.md#state-comes-from-a-store
 docs/web-components.md#web-components
 skills/cookout/SKILL.md
-skills/cookout/SKILL.md#act-as-a-chief-of-staff
+skills/cookout/SKILL.md#act-as-a-chief-of-staff -> skills/cookout/SKILL.md#act-as-an-ea
+skills/cookout/SKILL.md#act-as-an-ea
 skills/cookout/SKILL.md#bring-in-another-agent
 skills/cookout/SKILL.md#post-and-call
 skills/cookout/SKILL.md#rules
