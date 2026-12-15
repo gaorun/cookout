@@ -1,6 +1,6 @@
 import { ConfigProvider, Context, Effect, Layer, Record, Ref } from "effect";
 import { ReleaseRegistry, RunningVersion, releaseRegistryLive } from "../../../releases/server.ts";
-import type { ReleaseTrack } from "../../../releases/index.ts";
+import type { ReleaseTrack } from "../../../presence/index.ts";
 import type { Scope } from "effect";
 
 type Published = Readonly<Record<string, string>> | { readonly failing: true };

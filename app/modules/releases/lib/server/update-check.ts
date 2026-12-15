@@ -4,7 +4,7 @@ import { releaseTrack, updateCheck } from "../../../config/server.ts";
 import type { Config } from "effect";
 import type { Identity } from "../../../identities/index.ts";
 import { OfflineAlerts } from "../../../inbox/server.ts";
-import type { ReleaseTrack } from "../../index.ts";
+import type { ReleaseTrack } from "../../../presence/index.ts";
 import { Storage } from "../../../storage/server.ts";
 import { isNewerVersion } from "../../index.ts";
 

@@ -1,6 +1,6 @@
 import { Context, Effect, Layer, Record, Schema, String as Str } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
-import type { ReleaseTrack } from "../../index.ts";
+import type { ReleaseTrack } from "../../../presence/index.ts";
 import { npmRegistry } from "../../../config/server.ts";
 import packageJson from "../../../../../package.json" with { type: "json" };
 import { releasePackage } from "../../index.ts";

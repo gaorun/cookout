@@ -5,6 +5,7 @@
  * versions, `whatsNewLink` names where a version's changes are read, and `updateCommand` the command that installs it
  * (mattpocock/cookout#1263, ADR 0202).
  */
+import type { ReleaseTrack } from "../presence/index.ts";
 
 const REPOSITORY = "https://github.com/mattpocock/cookout";
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.\-]+)?$/v;
@@ -65,9 +66,6 @@ function shaOf(version: string): string {
   const [, ...prerelease] = version.split("-");
   return prerelease.findLast((part) => SHA.test(part)) ?? "";
 }
-
-/** A Release track: `latest`, each released version, or `next`, each gated commit on main (ADR 0197). */
-export type ReleaseTrack = "latest" | "next";
 
 /** Every Release track, `latest` first. */
 export const releaseTracks = ["latest", "next"] as const satisfies readonly ReleaseTrack[];

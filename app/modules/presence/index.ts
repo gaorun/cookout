@@ -8,7 +8,6 @@ import type { TriggerFailure, TriggerResult } from "../triggers/index.ts";
 import type { IdentityName } from "../identities/index.ts";
 import type { IsoTime } from "../time/index.ts";
 import type { PublicId } from "../logins/index.ts";
-import type { ReleaseTrack } from "../releases/index.ts";
 import { triggerErrorCodes } from "../triggers/index.ts";
 
 declare const brand: unique symbol;
@@ -221,6 +220,9 @@ export interface LoginAlert {
   readonly raisedAt: IsoTime;
   readonly read: boolean;
 }
+
+/** A Release track: `latest`, each released version, or `next`, each gated commit on main (ADR 0197). */
+export type ReleaseTrack = "latest" | "next";
 
 /**
  * What an update alert reports (mattpocock/cookout#1263): the newer `version` the board's Release track names, the
