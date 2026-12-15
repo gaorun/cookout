@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Fiber, FileSystem, Path, Schedule } from "effect";
+import { Array as Arr, Effect, Fiber, FileSystem, Path, Result, Schedule } from "effect";
 import type {
   CliResult,
   CommandLineNeeds,
@@ -81,13 +81,17 @@ function runnerVerb(on: WakeBoard, args: readonly string[]): Effect.Effect<CliRe
   return runCookout({ args: ["runner", ...args], env: { COOKOUT_STATE_DIR: on.folder } });
 }
 
+function runnerVerbText(on: WakeBoard, args: readonly string[]): Effect.Effect<CliResult, never, CommandLineNeeds> {
+  return runCookout({ args: ["runner", ...args], env: { COOKOUT_STATE_DIR: on.folder }, stdoutTerminal: true });
+}
+
 function isWakeRun(line: unknown): boolean {
   return typeof line === "object" && line !== null && "type" in line && line.type === "wake-run";
 }
 
 function stoppedWhileRunning({ on, release }: MidRun): Effect.Effect<StoppedMidRun, never, Needs> {
   return Effect.gen(function* stopMidRun() {
-    const stopping = yield* Effect.forkScoped(runnerVerb(on, ["stop"]));
+    const stopping = yield* Effect.forkScoped(runnerVerbText(on, ["stop"]));
     yield* untilRunnerEvents({ agent: BRIGID, on, type: "runner-stop" });
     const second = yield* mention({ ada: on.ada, text: "@brigid two" });
     yield* untilRunnerEvents({ agent: BRIGID, count: TWO, on, type: "mention" });
@@ -116,11 +120,9 @@ it.effect(
 
       expect({ exitCode, stopped }).toMatchObject({
         exitCode: EXIT_SUCCESS,
-        stopped: {
-          exitCode: EXIT_SUCCESS,
-          stdoutJson: { now: false, runner: "stopped", runs: [{ agent: BRIGID, messages: [first] }] },
-        },
+        stopped: { exitCode: EXIT_SUCCESS },
       });
+      expect(stopped.stdout).toBe(`Waited for ${BRIGID}'s wake run (messages ${first}).\nStopped the runner.`);
       expect(firstRuns).toMatchObject([{ exitCode: EXIT_SUCCESS, messages: [first] }]);
       expect(woken).toMatchObject({ agent: BRIGID, messages: [second], type: "wake-run" });
       expect(Arr.filter(events, ({ type }) => type === "runner-stop")).toMatchObject([
@@ -134,19 +136,14 @@ it.effect(
 it.effect("runner stop --now stops the wake run in progress at once, and its mention wakes on the next start", () =>
   Effect.gen(function* stoppedNow() {
     const { first, on, release, runner } = yield* brigidMidRun;
-    const stopped = yield* runnerVerb(on, ["stop", "--now"]);
+    const stopped = yield* runnerVerbText(on, ["stop", "--now"]);
     const exitCode = yield* runner.exited;
     yield* release;
     const again = yield* startRunner({ COOKOUT_STATE_DIR: on.folder });
     const [woken] = yield* again.stdoutLines(ONE);
 
-    expect({ exitCode, stopped }).toMatchObject({
-      exitCode: EXIT_SUCCESS,
-      stopped: {
-        exitCode: EXIT_SUCCESS,
-        stdoutJson: { now: true, runner: "stopped", runs: [{ agent: BRIGID, messages: [first] }] },
-      },
-    });
+    expect({ exitCode, stopped }).toMatchObject({ exitCode: EXIT_SUCCESS, stopped: { exitCode: EXIT_SUCCESS } });
+    expect(stopped.stdout).toBe(`Stopped ${BRIGID}'s wake run (messages ${first}).\nStopped the runner.`);
     expect(woken).toMatchObject({ agent: BRIGID, exitCode: EXIT_SUCCESS, messages: [first], type: "wake-run" });
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
@@ -204,4 +201,27 @@ it.effect("on an installed runner, stop and restart go through the service manag
       `systemctl --user restart ${UNIT}`,
     ]);
   }).pipe(Effect.provide(commandLineServices)),
+);
+
+const heldForTheService: Effect.Effect<readonly string[], never, Needs> = Effect.gen(function* stopInstalled() {
+  const { on, release } = yield* brigidMidRun;
+  const host = yield* serviceHost({ osRelease: "6.8.0-45-generic\n", platform: "linux" });
+  yield* onInstalled(host, "install");
+  const stopping = yield* Effect.forkScoped(
+    runCookout({ args: ["runner", "stop"], env: { ...host.env, COOKOUT_STATE_DIR: on.folder }, runnerHost: host.host }),
+  );
+  yield* untilRunnerEvents({ agent: BRIGID, on, type: "runner-stop" });
+  yield* release;
+  yield* Fiber.join(stopping);
+  const events = yield* runnerEventsIn(on);
+  const calls = yield* host.calls;
+  return [...Arr.filterMap(events, ({ stage }) => Result.fromNullishOr(stage, () => "")), ...Arr.takeRight(calls, ONE)];
+});
+
+it.effect("a runner the service manager runs drains, then holds while the service manager stops it", () =>
+  Effect.gen(function* held() {
+    const seen = yield* heldForTheService;
+
+    expect(seen).toStrictEqual(["requested", "drained", `systemctl --user stop ${UNIT}`]);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

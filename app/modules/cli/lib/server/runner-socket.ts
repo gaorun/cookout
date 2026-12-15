@@ -41,11 +41,14 @@ const RefusalSchema = Schema.Struct({ code: Schema.Literal("not_registered"), me
 
 type Refusal = typeof RefusalSchema.Type;
 
-const AnswerSchema = Schema.Union([
+const RedeliverAnswerSchema = Schema.Union([
   Schema.Struct({ redelivered: Schema.Array(RedeliveredSchema) }),
-  Schema.Struct({ stopped: StoppedSchema }),
   Schema.Struct({ error: RefusalSchema }),
 ]);
+
+const StopAnswerSchema = Schema.Struct({ stopped: StoppedSchema });
+
+const AnswerSchema = Schema.Union([RedeliverAnswerSchema, StopAnswerSchema]);
 
 type Answer = typeof AnswerSchema.Type;
 
@@ -242,11 +245,14 @@ function runnerSocketIn({
   });
 }
 
-function askRunner(request: Request): Effect.Effect<Answer, CallFailure, Path.Path> {
+function askRunner<Answered>(
+  request: Request,
+  answers: Schema.ConstraintCodec<Answered, unknown>,
+): Effect.Effect<Answered, CallFailure, Path.Path> {
   return Effect.gen(function* askRunnerOnSocket() {
     const folder = yield* Effect.flatMap(stateFolderPath, Effect.fromOption);
     const path = yield* socketIn(folder);
-    return yield* askOnLocalSocket({ answers: AnswerSchema, path, request, requests: RequestSchema });
+    return yield* askOnLocalSocket({ answers, path, request, requests: RequestSchema });
   }).pipe(Effect.mapError(() => runnerNotRunning));
 }
 
@@ -256,26 +262,19 @@ function requestFor(agent: Option.Option<string>): Request {
 
 function redeliverVia(agent: Option.Option<string>): Effect.Effect<readonly Redelivered[], CallFailure, Path.Path> {
   return Effect.gen(function* askToRedeliver() {
-    const answer = yield* agent.pipe(requestFor, askRunner);
+    const answer = yield* askRunner(requestFor(agent), RedeliverAnswerSchema);
     if ("error" in answer) {
       return yield* Effect.fail(answer.error);
     }
-    if ("redelivered" in answer) {
-      return answer.redelivered;
-    }
-    return [];
+    return answer.redelivered;
   });
 }
 
-function runsOf(answer: Answer): Option.Option<readonly Run[]> {
-  if ("stopped" in answer) {
-    return Option.some(answer.stopped.runs);
-  }
-  return Option.none();
-}
-
 function stopVia(stop: Stop): Effect.Effect<Option.Option<readonly Run[]>, never, Path.Path> {
-  return Effect.map(Effect.option(askRunner({ stop })), Option.flatMap(runsOf));
+  return Effect.map(
+    Effect.option(askRunner({ stop }, StopAnswerSchema)),
+    Option.map((answer) => answer.stopped.runs),
+  );
 }
 
 export {
