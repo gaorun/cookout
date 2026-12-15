@@ -143,6 +143,28 @@ Refusals: `unsupported_platform` on a platform other than Linux, WSL2 or macOS; 
 
 Concept: [Admin](../learn/1-start-a-board.md#admin).
 
+## Update the CLI
+
+### `cookout update`
+
+Update the CLI to the newest version of its Release track (latest unless set with --track): install it beside this one, check that its cookout --version runs, then switch the npm i -g install to it. For a cookout installed some other way it changes nothing and prints the command to run.
+
+```sh
+cookout update [flags]
+```
+
+Flags:
+
+- `--track` <choice>: Follow this Release track from now on, kept in the config folder: latest or next. (choices: latest, next)
+
+Output: prints `{ from, track, updated: true, version }` after an update, from the version it ran to the one it installed; with nothing newer on the track, `{ track, updated: false, version }` with the version it runs. It reads the track's version from the npm registry's dist-tags of `@ai-hero/cookout`, installs that version with `npm install --prefix` into a temporary folder, runs that copy's `cookout --version`, and only when it prints the new version runs `npm install -g @ai-hero/cookout@<version>`; the temporary folder is removed either way. `--track` is kept in release-track in the config folder (`$XDG_CONFIG_HOME/cookout`, default `~/.config/cookout`), so later updates and the notice follow it. It doesn't restart a running [runner](../learn.md#runner) yet.
+
+Every other command but the `board` ones, at most once a day and never in a wake run, reads the track's version first and, when it is newer, prints `cookout <version> is available: run cookout update` on stderr, never on stdout; the time of that check is kept in update-checked in the config folder, and a registry it can't reach in 5 s says nothing.
+
+Refusals: [`not_an_npm_install`](refusals.md#not_an_npm_install) when this cookout isn't the one `npm i -g` put in npm's global folder, naming the `npm i -g` command to run; [`update_check_failed`](refusals.md#update_check_failed) when the new version's `cookout --version` fails or prints another version, keeping this one; `unreachable` when the npm registry can't be read; `service_command_failed` when `npm prefix -g` or an `npm install` fails; `config_folder_missing` for `--track` when neither HOME nor XDG_CONFIG_HOME is set; `usage` for a track other than latest or next.
+
+Concept: [Runner](../learn.md#runner).
+
 ## Log in
 
 ### `cookout login`

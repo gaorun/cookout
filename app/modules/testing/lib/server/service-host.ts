@@ -9,7 +9,9 @@ interface Failing {
 
 interface ServiceHostOptions {
   readonly failing?: Failing;
+  readonly installedWithNpm?: boolean;
   readonly linger?: boolean;
+  readonly newVersionRuns?: boolean;
   readonly npmFolderWritable?: boolean;
   readonly osRelease?: string;
   readonly platform: string;
@@ -42,11 +44,24 @@ const TEST_UID = 501;
 const SERVICE_COMMANDS = ["launchctl", "loginctl", "npm", "systemctl"] as const;
 const WRITABLE_BY_ALL = 0o777;
 const WRITABLE_BY_NONE = 0o555;
-const COOKOUT_ARGV = ["/opt/node/bin/node", "/opt/cookout/bin/cookout"];
+const NODE = "/opt/node/bin/node";
+const COOKOUT_ARGV = [NODE, "/opt/cookout/bin/cookout"];
+
+function installBeside(options: ServiceHostOptions): string {
+  const bin = '"$3/node_modules/.bin"';
+  const runs = Bool.match(options.newVersionRuns ?? true, {
+    onFalse: () => "echo 'Error: Cannot find module' >&2; exit 1",
+    onTrue: () => "echo cookout v$(echo $4 | sed 's/.*@//')",
+  });
+  return (
+    `if [ "$1" = install ] && [ "$2" = --prefix ]; then mkdir -p ${bin}; ` +
+    `printf '#!/bin/sh\\n%s\\n' "${runs}" > ${bin}/cookout; chmod +x ${bin}/cookout; fi\n`
+  );
+}
 
 function lingerAnswer(command: string, options: ServiceHostOptions, npmPrefix: string): string {
   if (command === "npm") {
-    return `if [ "$1" = prefix ]; then echo '${npmPrefix}'; fi\n`;
+    return `if [ "$1" = prefix ]; then echo '${npmPrefix}'; fi\n${installBeside(options)}`;
   }
   if (command !== "loginctl") {
     return "";
@@ -121,12 +136,33 @@ function fakeCommands(made: Folders, options: ServiceHostOptions): Effect.Effect
   });
 }
 
+function npmBin(made: Folders): Effect.Effect<string, never, Path.Path> {
+  return Effect.map(Path.Path, (path) => path.join(made.npmPrefix, "bin", "cookout"));
+}
+
+function installedCookout(made: Folders, options: ServiceHostOptions): Effect.Effect<void, never, Needs> {
+  return Effect.gen(function* installWithNpm() {
+    if (options.installedWithNpm !== true) {
+      return;
+    }
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const dist = path.join(made.npmPrefix, "lib", "node_modules", "@ai-hero", "cookout", "dist");
+    const link = yield* npmBin(made);
+    yield* Effect.orDie(fs.makeDirectory(dist, { recursive: true }));
+    yield* Effect.orDie(fs.writeFileString(path.join(dist, "main.js"), ""));
+    yield* Effect.orDie(fs.makeDirectory(path.dirname(link), { recursive: true }));
+    yield* Effect.orDie(fs.symlink(path.join(dist, "main.js"), link));
+  });
+}
+
 function fakeTools(made: Folders, options: ServiceHostOptions): Effect.Effect<string, never, Needs> {
   return Effect.gen(function* writeFakeTools() {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     yield* fakeCommands(made, options);
     const folder = path.join(made.npmPrefix, "lib", "node_modules");
+    yield* installedCookout(made, options);
     const mode = Bool.match(options.npmFolderWritable ?? true, {
       onFalse: () => WRITABLE_BY_NONE,
       onTrue: () => WRITABLE_BY_ALL,
@@ -145,8 +181,13 @@ function callsIn(log: string): Effect.Effect<readonly string[], never, FileSyste
 function hostOn(made: Folders, options: ServiceHostOptions): Effect.Effect<RunnerHost, never, Needs> {
   return Effect.gen(function* makeHost() {
     const path = yield* Path.Path;
+    const npmCookout = yield* npmBin(made);
+    const cookout = Bool.match(options.installedWithNpm ?? false, {
+      onFalse: () => COOKOUT_ARGV,
+      onTrue: () => [NODE, npmCookout],
+    });
     const host = {
-      cookout: COOKOUT_ARGV,
+      cookout,
       osRelease: path.join(made.root, "osrelease"),
       platform: options.platform,
       uid: TEST_UID,

@@ -61,4 +61,4 @@ const npmFolderWritable: Effect.Effect<void, CallFailure, Needs> = Effect.gen(fu
   return yield* Effect.void;
 });
 
-export { npmFolderWritable };
+export { npmFolderWritable, npmPrefix };
