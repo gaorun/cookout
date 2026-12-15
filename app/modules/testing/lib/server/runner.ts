@@ -34,7 +34,6 @@ interface StartedRunner {
 
 const SESSION_ID_PLACEHOLDER = "{session-id}";
 const FIRST = 0;
-const runnerStart = exitCodeAfter(runCommandLine(["runner", "start"], verbLayers));
 const encodeSettings = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 function fakeWakeCommand(settings: FakeWakeSettings): Effect.Effect<readonly string[]> {
@@ -63,9 +62,16 @@ function waitingOn(printed: Effect.Effect<unknown>) {
     };
 }
 
-function startRunner(
-  env: Readonly<Record<string, string>>,
-): Effect.Effect<StartedRunner, never, CommandLineNeeds | Scope.Scope> {
+interface RunnerStart {
+  readonly args: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
+}
+
+function startRunnerWith({
+  args,
+  env,
+}: RunnerStart): Effect.Effect<StartedRunner, never, CommandLineNeeds | Scope.Scope> {
+  const runnerStart = exitCodeAfter(runCommandLine(["runner", "start", ...args], verbLayers));
   return Effect.gen(function* startRunnerInProcess() {
     const output = yield* TestConsole.make;
     const first = yield* Deferred.make<unknown>();
@@ -97,4 +103,17 @@ function startRunner(
   });
 }
 
-export { type FakeWakeSettings, type StartedRunner, fakeWakeCommand, printingWakeCommand, startRunner };
+function startRunner(
+  env: Readonly<Record<string, string>>,
+): Effect.Effect<StartedRunner, never, CommandLineNeeds | Scope.Scope> {
+  return startRunnerWith({ args: [], env });
+}
+
+export {
+  type FakeWakeSettings,
+  type StartedRunner,
+  fakeWakeCommand,
+  printingWakeCommand,
+  startRunner,
+  startRunnerWith,
+};
