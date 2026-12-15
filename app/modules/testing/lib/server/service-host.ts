@@ -7,11 +7,13 @@ interface Failing {
   readonly stderr: string;
 }
 
+type NewVersion = "doesNotInstall" | "doesNotRun" | "failsToRun" | "runs" | "saysAnotherVersion";
+
 interface ServiceHostOptions {
   readonly failing?: Failing;
   readonly installedWithNpm?: boolean;
   readonly linger?: boolean;
-  readonly newVersionRuns?: boolean;
+  readonly newVersion?: NewVersion;
   readonly npmFolderWritable?: boolean;
   readonly osRelease?: string;
   readonly platform: string;
@@ -47,15 +49,27 @@ const WRITABLE_BY_NONE = 0o555;
 const NODE = "/opt/node/bin/node";
 const COOKOUT_ARGV = [NODE, "/opt/cookout/bin/cookout"];
 
+const NEW_VERSION_BINS: Readonly<Record<NewVersion, string>> = {
+  doesNotInstall: "",
+  doesNotRun: "",
+  failsToRun: "echo 'Error: Cannot find module' >&2; exit 1",
+  runs: "echo cookout v$(echo $4 | sed 's/.*@//')",
+  saysAnotherVersion: "echo cookout v0.0.0",
+};
+
 function installBeside(options: ServiceHostOptions): string {
   const bin = '"$3/node_modules/.bin"';
-  const runs = Bool.match(options.newVersionRuns ?? true, {
-    onFalse: () => "echo 'Error: Cannot find module' >&2; exit 1",
-    onTrue: () => "echo cookout v$(echo $4 | sed 's/.*@//')",
-  });
+  const newVersion = options.newVersion ?? "runs";
+  const installs = `if [ "$1" = install ] && [ "$2" = --prefix ]; then`;
+  if (newVersion === "doesNotInstall") {
+    return `${installs} echo 'npm error 404 Not Found' >&2; exit 1; fi\n`;
+  }
+  if (newVersion === "doesNotRun") {
+    return `${installs} mkdir -p ${bin}; fi\n`;
+  }
   return (
-    `if [ "$1" = install ] && [ "$2" = --prefix ]; then mkdir -p ${bin}; ` +
-    `printf '#!/bin/sh\\n%s\\n' "${runs}" > ${bin}/cookout; chmod +x ${bin}/cookout; fi\n`
+    `${installs} mkdir -p ${bin}; ` +
+    `printf '#!/bin/sh\\n%s\\n' "${NEW_VERSION_BINS[newVersion]}" > ${bin}/cookout; chmod +x ${bin}/cookout; fi\n`
   );
 }
 

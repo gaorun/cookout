@@ -60,4 +60,4 @@ function saveTrack(track: ReleaseTrack): Effect.Effect<ReleaseTrack, CallFailure
   return Effect.as(writeConfigFile({ name: TRACK_FILE, text: track }), track);
 }
 
-export { TRACKS, readConfigFile, saveTrack, savedTrack, writeConfigFile };
+export { TRACKS, cliError, readConfigFile, saveTrack, savedTrack, writeConfigFile };

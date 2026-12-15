@@ -30,7 +30,6 @@ import {
 } from "../../../storage/server.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import type { CommandFailed } from "./output.ts";
-import type { ReleaseRegistry } from "./release-registry.ts";
 import type { RunnerHost } from "./host.ts";
 import type { SecretsCipher } from "../../../secrets/server.ts";
 import { refused } from "./output.ts";
@@ -151,7 +150,6 @@ const frameAncestorsOrRefuse: Effect.Effect<readonly string[], CommandFailed> = 
 ).pipe(Effect.catchTags({ ConfigError: refusedBadAncestors, NoSuchElementError: refusedBadAncestors }));
 
 interface ServeLayers {
-  readonly releaseRegistry?: ReleaseRegistry;
   readonly runnerHost?: RunnerHost;
   readonly storage: ServeStorage;
   readonly updateNotices?: boolean;

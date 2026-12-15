@@ -130,22 +130,15 @@ function captured({ env, program }: Omit<CommandLine, "console">): Effect.Effect
   });
 }
 
-interface CookoutRun extends Invocation, Pick<ServeLayers, "releaseRegistry" | "runnerHost"> {
+interface CookoutRun extends Invocation, Pick<ServeLayers, "runnerHost" | "updateNotices"> {
   readonly stderrTerminal?: boolean;
   readonly stdoutTerminal?: boolean;
-}
-
-function withRegistry(layers: ServeLayers, registry: ServeLayers["releaseRegistry"]): ServeLayers {
-  return Option.match(Option.fromNullishOr(registry), {
-    onNone: () => layers,
-    onSome: (given) => ({ ...layers, releaseRegistry: given, updateNotices: true }),
-  });
 }
 
 function runCookout({
   args,
   env,
-  releaseRegistry,
+  updateNotices = false,
   runnerHost,
   stderrTerminal = false,
   stdoutTerminal = false,
@@ -154,7 +147,7 @@ function runCookout({
     onNone: () => verbLayers,
     onSome: (host) => ({ ...verbLayers, runnerHost: host }),
   });
-  const layers = withRegistry(onHost, releaseRegistry);
+  const layers = { ...onHost, updateNotices };
   const program = runCommandLine(args, layers).pipe(
     Effect.provideService(StderrTerminal, stderrTerminal),
     Effect.provideService(StdoutTerminal, stdoutTerminal),

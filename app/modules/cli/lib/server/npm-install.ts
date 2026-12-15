@@ -3,6 +3,7 @@ import type { CallFailure } from "./adapters/call-failure.ts";
 import type { ChildProcessSpawner } from "effect/process";
 import { RunnerHost as Host } from "./host.ts";
 import { PACKAGE } from "./release-registry.ts";
+import { cliError } from "./config-files.ts";
 import { finished } from "./service-steps.ts";
 import { npmPrefix } from "./npm-folder.ts";
 
@@ -17,10 +18,6 @@ function checkFailed({ detail, version }: { readonly detail: string; readonly ve
     code: "update_check_failed",
     message: `${PACKAGE}@${version} was installed beside this one, but its cookout --version ${detail}, so this cookout stays as it was.`,
   };
-}
-
-function cliError(failed: { readonly message: string }): CallFailure {
-  return { code: "cli_error", message: failed.message };
 }
 
 function ran(argv: Argv): Effect.Effect<string, CallFailure, ChildProcessSpawner.ChildProcessSpawner> {

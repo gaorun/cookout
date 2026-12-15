@@ -1,6 +1,6 @@
 import { Array as Arr, Clock, Effect, Option } from "effect";
 import type { FileSystem, Path } from "effect";
-import { ReleaseRegistry, UpdateNotices } from "./release-registry.ts";
+import { UpdateNotices, newestVersion } from "./release-registry.ts";
 import { readConfigFile, savedTrack, writeConfigFile } from "./config-files.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import type { ServeLayers } from "./serve-stores.ts";
@@ -37,8 +37,7 @@ const checkedToday: Effect.Effect<boolean, never, FileSystem.FileSystem | Path.P
 
 const sayNewest: Effect.Effect<void, CallFailure, FileSystem.FileSystem | Path.Path> = Effect.gen(function* newest() {
   const track = yield* savedTrack;
-  const registry = yield* ReleaseRegistry;
-  const version = yield* registry.version(track);
+  const version = yield* newestVersion(track);
   if (isNewer({ current: packageJson.version, newest: version })) {
     yield* printStderrText(`cookout ${version} is available: run cookout update`);
   }
@@ -56,15 +55,11 @@ function updateNotice(args: readonly string[]): Effect.Effect<void, never, FileS
 
 function provided<Value, Failure, Needs>(
   effect: Effect.Effect<Value, Failure, Needs>,
-  { releaseRegistry, updateNotices }: Pick<ServeLayers, "releaseRegistry" | "updateNotices">,
+  { updateNotices }: Pick<ServeLayers, "updateNotices">,
 ): Effect.Effect<Value, Failure, Needs> {
-  const withRegistry = Option.match(Option.fromNullishOr(releaseRegistry), {
-    onNone: () => effect,
-    onSome: (given) => Effect.provideService(effect, ReleaseRegistry, given),
-  });
   return Option.match(Option.fromNullishOr(updateNotices), {
-    onNone: () => withRegistry,
-    onSome: (given) => Effect.provideService(withRegistry, UpdateNotices, given),
+    onNone: () => effect,
+    onSome: (given) => Effect.provideService(effect, UpdateNotices, given),
   });
 }
 

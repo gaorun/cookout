@@ -1,7 +1,7 @@
 import { Command, Flag } from "effect/cli";
 import { Effect, Option } from "effect";
 import type { FileSystem, Path } from "effect";
-import { PACKAGE, ReleaseRegistry } from "./release-registry.ts";
+import { PACKAGE, newestVersion } from "./release-registry.ts";
 import { TRACKS, saveTrack, savedTrack } from "./config-files.ts";
 import { answered, stillJson } from "./output.ts";
 import { checkedBeside, installedByNpm, switchedTo } from "./npm-install.ts";
@@ -50,8 +50,7 @@ function installed({
 function update(given: Option.Option<ReleaseTrack>): Effect.Effect<Updated, CallFailure, Needs> {
   return Effect.gen(function* updateCli() {
     const track = yield* Option.match(given, { onNone: () => savedTrack, onSome: saveTrack });
-    const registry = yield* ReleaseRegistry;
-    const version = yield* registry.version(track);
+    const version = yield* newestVersion(track);
     if (!isNewer({ current: packageJson.version, newest: version })) {
       return { track, updated: false, version: packageJson.version } satisfies Updated;
     }
