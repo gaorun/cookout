@@ -895,11 +895,13 @@ docs/reference/settings.md#cookout_streams_per_identity
 docs/reference/settings.md#cookout_token
 docs/reference/settings.md#cookout_url
 docs/reference/settings.md#cookout_wake_run
+docs/reference/settings.md#cookout_wake_run_memory
 docs/reference/settings.md#cookout_webhook_retry_delay_seconds
 docs/reference/settings.md#cookout_webhook_retry_factor
 docs/reference/settings.md#cookout_webhook_timeout_seconds
 docs/reference/settings.md#cursor_agent
 docs/reference/settings.md#database_url
+docs/reference/settings.md#dbus_session_bus_address
 docs/reference/settings.md#fly_app_name
 docs/reference/settings.md#gemini_cli
 docs/reference/settings.md#home
@@ -917,6 +919,7 @@ docs/reference/settings.md#settings
 docs/reference/settings.md#the-cli-and-the-sdk
 docs/reference/settings.md#the-server
 docs/reference/settings.md#xdg_config_home
+docs/reference/settings.md#xdg_runtime_dir
 docs/reference/settings.md#xdg_state_home
 docs/routines/README.md
 docs/routines/README.md#firing-it-for-a-ticket

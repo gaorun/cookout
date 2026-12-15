@@ -242,6 +242,24 @@ No default. Accepts a search path.
 
 `cookout runner register` and `cookout join --wake` keep it in the registration, so a wake run finds the programs the registering session found, even when the runner was started with another `PATH`.
 
+### `COOKOUT_WAKE_RUN_MEMORY`
+
+Default `8G`. Accepts a whole number of bytes, or of `K`, `M`, `G` or `T`, such as `512M` or `16G`.
+
+The memory cap on each wake run's whole process tree, the harness and every command it runs, the same setting as `cookout runner start --wake-run-memory`. On Linux with a systemd user session the runner starts each wake command under `systemd-run --user --scope`; without one, it runs them uncapped and logs one `wake-run-memory-uncapped` event when it starts ([ADR 0198](../adr/0198-the-runner-caps-each-wake-run-s-memory-at-8-gb.md)).
+
+### `XDG_RUNTIME_DIR`
+
+No default. Accepts a folder path.
+
+The runner passes it to `systemd-run --user`, which finds the user's systemd by it, for a wake run's memory cap.
+
+### `DBUS_SESSION_BUS_ADDRESS`
+
+No default. Accepts a D-Bus address.
+
+The runner passes it to `systemd-run --user`, which reaches the user's systemd by it when it's set, for a wake run's memory cap.
+
 ### `HTTPS_PROXY`
 
 No default. Accepts a proxy URL, such as `http://proxy:3128`.

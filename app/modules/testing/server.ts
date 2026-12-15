@@ -33,10 +33,14 @@
  * nothing more and every later request waits for ever.
  * `pastOwnPresence` reads an all-channels feed past its own caller coming online, and `watchingAllChannels` opens one so.
  * `wakingAgents` joins agents with the fake wake command, or a command of their own such as `printingWakeCommand`'s
- * (a shell that prints so many bytes and acks nothing, with no Node cold start), and starts a runner for them, and `runnerEventsIn` and
+ * (a shell that prints so many bytes and acks nothing, with no Node cold start), and starts a runner for them, with
+ * more environment and `runner start` arguments if given, and `runnerEventsIn` and
  * `untilRunnerEvents` read its event log through `cookout runner logs`. `claudeCodeHome` makes a fake Claude Code
  * config folder: a session file and a real inbox socket the test reads from, its `runningAs` rewrites the session file
  * with another pid, as a session that opens or closes does, and `sentLine` and `inboxJson` read a line it got.
+ * `fakeSystemdRun` writes a `systemd-run` that caps a wake run's memory as a systemd user scope would, for the
+ * runner's `PATH`, and `allocatingWakeCommand` is a wake command that holds so many bytes until it is stopped. `stubSystemdRun` writes
+ * one from a script and file mode of the test's own, such as one that exits 1 or can't be run.
  * `silentConnection` connects to a server and sends nothing. `cuttableRelay`,
  * from the http module, is a link a test can cut and restore, from another
  * process too, as the browser tests do.
@@ -87,6 +91,7 @@ export {
   fakeWakeCommand,
   printingWakeCommand,
   startRunner,
+  startRunnerWith,
 } from "./lib/server/runner.ts";
 export {
   type CookoutRunLine,
@@ -114,9 +119,17 @@ export {
   runnerEventsOf,
   untilRunnerEvents,
   wakingAgents,
+  wakingAgentsWith,
 } from "./lib/server/runner-events.ts";
 export { type BoardAgent, type WakeBoard, WAKE_CHANNEL, boardAgent, wakeBoard } from "./lib/server/wake-board.ts";
 export { type Redelivery, redeliverOn } from "./lib/server/redeliver.ts";
+export {
+  type FakeSystemdRun,
+  type SystemdRunStub,
+  allocatingWakeCommand,
+  fakeSystemdRun,
+  stubSystemdRun,
+} from "./lib/server/memory-cap.ts";
 export { joinWaking, mention, mentions, registerWaking, repliesTo, startsIn } from "./lib/server/wake-agents.ts";
 export {
   type ClaudeCodeHome,
