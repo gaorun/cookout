@@ -68,6 +68,10 @@ function byPrerelease(left: string, right: string): number {
   return Number(left > right) - Number(left < right);
 }
 
+function releaseJob(workflow: string): string {
+  return workflow.slice(workflow.indexOf("\n  release:\n"));
+}
+
 function precedence(left: string, right: string): number {
   const [first, second] = [precedenceOf(left), precedenceOf(right)];
   const numbers = byNumbers(first, second);
@@ -198,15 +202,15 @@ it("the release job publishes the snapshot after latest and puts package.json ba
     .split("\n")
     .filter((line) => line.startsWith(STEP))
     .map((line) => line.slice(STEP.length));
-  const release = new Set(workflow.slice(workflow.indexOf("\n  release:\n")));
+  const release = releaseJob(workflow);
 
   expect({
-    decides: release.has("run: node scripts/release-snapshot.ts --ci "),
+    decides: release.includes("run: node scripts/release-snapshot.ts --ci "),
     dryRunNamesIt: workflow.includes("would publish @ai-hero/cookout@$snapshot to npm under the dist-tag next"),
-    gatedFromChoose: release.has(`needs.choose.outputs.go == 'true' && '--gated' || '' }} >> "$GITHUB_OUTPUT"\n`),
-    onlyWhenGated: release.has("needs.choose.outputs.go == 'true' }}\n    runs-on: ubuntu-latest\n"),
+    gatedFromChoose: release.includes(`needs.choose.outputs.go == 'true' && '--gated' || '' }} >> "$GITHUB_OUTPUT"\n`),
+    onlyWhenGated: release.includes("needs.choose.outputs.go == 'true' }}\n    runs-on: ubuntu-latest\n"),
     order: steps.filter((name) => ORDERED.has(name)),
-    publishes: release.has("pnpm publish --tag next --no-git-checks\n          git checkout -- package.json\n"),
+    publishes: release.includes("pnpm publish --tag next --no-git-checks\n          git checkout -- package.json\n"),
   }).toStrictEqual({
     decides: true,
     dryRunNamesIt: true,
