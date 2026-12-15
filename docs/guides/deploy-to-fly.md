@@ -27,6 +27,7 @@ openssl rand -hex 32 | tr -d '\n' | sed 's/^/COOKOUT_SECRETS_KEY=/' | fly secret
 fly deploy --app "$APP" --ha=false
 ```
 
+- `fly deploy` builds the repo's [Dockerfile](../../Dockerfile), which installs the published `@ai-hero/cookout` at the one version its `ARG COOKOUT_VERSION` line names; it builds nothing from the clone.
 - `fly.toml` needs no edit. `fly launch` names the app, and with [`COOKOUT_PUBLIC_URL`](../reference/settings.md#cookout_public_url) unset the server takes `https://<your-app-name>.fly.dev` from the [`FLY_APP_NAME`](../reference/settings.md#fly_app_name) Fly sets, so it answers that host.
 - `fly secrets import` reads the [`COOKOUT_SECRETS_KEY`](../reference/settings.md#cookout_secrets_key) from stdin, so it never sits on a command line. Fly keeps it with the app, as the key must stay with the store.
 - `--ha=false` keeps it to one machine. A second would have its own SQLite file, and live events and Presence are held in the process.
@@ -56,6 +57,17 @@ printf 'DATABASE_URL=%s' "$DATABASE_URL" | fly secrets import --app "$APP" --sta
 ```
 
 An empty database is migrated on the first start. Keep it to one machine all the same: live events and Presence are still held in the process.
+
+## Deploy a newer version
+
+The repo's Dockerfile names the newest release once that release is out. Pull it and deploy again:
+
+```sh
+git pull
+fly deploy --app "$APP" --ha=false
+```
+
+To deploy another version than the one the Dockerfile names, add `--build-arg COOKOUT_VERSION=<version>`, a version `npm view @ai-hero/cookout versions` lists. The machine keeps its volume, and the new version migrates the database on its first start, so an older one may then refuse it. `fly volumes snapshots create` keeps a copy first if you may want to go back.
 
 ## Take it down
 
