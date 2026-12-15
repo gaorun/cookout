@@ -789,8 +789,6 @@ interface ListAgentKeysResponse {
 interface RevokeAgentKeyResponse {
   readonly ended: number;
 }
-/** A Release track: `latest`, each released version, or `next`, each gated commit on main (ADR 0197). */
-type ReleaseTrack = "latest" | "next";
 declare const brand$4: unique symbol;
 /**
  * The ID of one live connection, which the stream's `connected` event carries: a positive whole number, unique
@@ -911,6 +909,8 @@ interface LoginAlert {
   readonly raisedAt: IsoTime;
   readonly read: boolean;
 }
+/** A Release track: `latest`, each released version, or `next`, each gated commit on main (ADR 0197). */
+type ReleaseTrack = "latest" | "next";
 /**
  * What an update alert reports (mattpocock/cookout#1263): the newer `version` the board's Release track names, the
  * `running` version, the `track`, `whatsNew` (a link to that version's CHANGELOG section, or for a `next` snapshot
