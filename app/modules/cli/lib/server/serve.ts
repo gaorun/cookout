@@ -1,5 +1,13 @@
 import { Array as Arr, Cause, Effect, Function, Layer, Option, Predicate, Schema, String as Str } from "effect";
-import { BoardUrl, boardUrlLayer, domainLayers, openRoutes, routes, triggerCallerLive } from "./route-list.ts";
+import {
+  BoardUrl,
+  boardUrlLayer,
+  domainLayers,
+  openRoutes,
+  releaseRegistryLive,
+  routes,
+  triggerCallerLive,
+} from "./route-list.ts";
 import { Command, Flag } from "effect/cli";
 import { CommandFailed, printStderrText } from "./output.ts";
 import type { ServeLayers, ServedStorage } from "./serve-stores.ts";
@@ -119,7 +127,9 @@ const startOn = Effect.fnUntraced(function* startOnStorage(
     behindFly: onFly,
     frameAncestors,
   });
-  const services = yield* Layer.build(Layer.provideMerge(server, stores).pipe(Layer.provide(triggerCallerLive))).pipe(
+  const services = yield* Layer.build(
+    Layer.provideMerge(server, stores).pipe(Layer.provide(Layer.merge(triggerCallerLive, releaseRegistryLive))),
+  ).pipe(
     Effect.catchTags({
       SecretsKeyMismatch: () => otherSecretsKey,
       StorageUnavailable: storageUnavailable(served.redact),

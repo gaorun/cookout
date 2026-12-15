@@ -93,6 +93,9 @@ export const releaseTrack = Config.schema(Schema.Literals(["latest", "next"]), "
   Config.withDefault("latest" as const),
 );
 
+/** `COOKOUT_UPDATE_CHECK`: `false` stops the daily read of the Release track from npm (mattpocock/cookout#1263). */
+export const updateCheck = Config.Boolean("COOKOUT_UPDATE_CHECK").pipe(Config.withDefault(true));
+
 /** `COOKOUT_SECRETS_KEY` as given, empty when unset: `cookout board install` keeps it for the board's service. */
 export const secretsKeyText = Config.String("COOKOUT_SECRETS_KEY").pipe(Config.withDefault(""));
 

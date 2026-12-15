@@ -902,6 +902,7 @@ docs/reference/settings.md#cookout_session
 docs/reference/settings.md#cookout_state_dir
 docs/reference/settings.md#cookout_streams_per_identity
 docs/reference/settings.md#cookout_token
+docs/reference/settings.md#cookout_update_check
 docs/reference/settings.md#cookout_url
 docs/reference/settings.md#cookout_wake_run
 docs/reference/settings.md#cookout_wake_run_memory
