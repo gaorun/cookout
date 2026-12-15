@@ -24,6 +24,7 @@ const cliErrorCodes = [
   "systemd_user_bus_missing",
   "unsupported_platform",
   "wsl_systemd_off",
+  "npm_folder_unwritable",
   "usage",
   "login_request_expired",
   "not_a_cookout",

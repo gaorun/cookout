@@ -39,12 +39,12 @@ Check the machine's health check and the board's health, then print a setup link
 ```sh
 fly checks list --app "$APP"
 curl -fsS "https://$APP.fly.dev/v1/health"
-fly ssh console --app "$APP" -C "cookout admin setup-link"
+fly ssh console --app "$APP" -C "cookout board setup-link"
 ```
 
 The health check needs no `Host`: `/v1/health` is answered whatever the host, while every other route refuses a host that isn't the board's own with 421 [`foreign_host`](../reference/refusals.md#foreign_host).
 
-The last line prints `{"expiresAt", "setupLink"}` ([`cookout admin setup-link`](../reference/cli.md#cookout-admin-setup-link)). The first boot's own setup link is also in `fly logs --app "$APP" --no-tail`. Open the link, name yourself, and you are the admin, logged in to `https://<your-app-name>.fly.dev`.
+The last line prints `{"expiresAt", "setupLink"}` ([`cookout board setup-link`](../reference/cli.md#cookout-board-setup-link)). The first boot's own setup link is also in `fly logs --app "$APP" --no-tail`. Open the link, name yourself, and you are the admin, logged in to `https://<your-app-name>.fly.dev`.
 
 ## Keep the data in Postgres instead
 

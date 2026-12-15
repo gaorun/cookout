@@ -47,12 +47,12 @@ function proxyVariable(name: string): Config.Config<string> {
   );
 }
 
-/** `PORT`: the port `cookout serve` listens on. 0 picks a free port. */
+/** `PORT`: the port `cookout board start` listens on. 0 picks a free port. */
 export const port = Config.schema(Schema.Int.check(Schema.isBetween({ maximum: 65_535, minimum: 0 })), "PORT").pipe(
   Config.withDefault(3000),
 );
 
-/** `COOKOUT_HOST`: the address `cookout serve` listens on. */
+/** `COOKOUT_HOST`: the address `cookout board start` listens on. */
 export const host = Config.String("COOKOUT_HOST").pipe(Config.withDefault("0.0.0.0"));
 
 /**
@@ -82,13 +82,21 @@ export const retiredAdminSetting: Config.Config<boolean> = Config.all([
 
 /**
  * `COOKOUT_SECRETS_KEY`: the key, 32 bytes as hex or base64, that trigger tokens, trigger header values and Webhook
- * command secrets are encrypted with at rest, required by `cookout serve` (Matt, 2026-11-27, board thread 7142, msg
+ * command secrets are encrypted with at rest, required by `cookout board start` (Matt, 2026-11-27, board thread 7142, msg
  * 7440, ADR 0150). Unset, empty or not 32 bytes, serve refuses to start, and the message never shows the value; the
  * rule says why and how to make one.
  */
 export { secretsKey, secretsKeyRule } from "./lib/server/secrets-key.ts";
 
-/** `DATABASE_URL`: the Postgres database `cookout serve` uses over `COOKOUT_DB` (#330); empty is unset. Never shown. */
+/** `COOKOUT_RELEASE_TRACK`: the Release track a board follows, `latest` or `next` (#1259); `board install --track`. */
+export const releaseTrack = Config.schema(Schema.Literals(["latest", "next"]), "COOKOUT_RELEASE_TRACK").pipe(
+  Config.withDefault("latest" as const),
+);
+
+/** `COOKOUT_SECRETS_KEY` as given, empty when unset: `cookout board install` keeps it for the board's service. */
+export const secretsKeyText = Config.String("COOKOUT_SECRETS_KEY").pipe(Config.withDefault(""));
+
+/** `DATABASE_URL`: the Postgres database `cookout board start` uses over `COOKOUT_DB` (#330); empty is unset. Never shown. */
 export const databaseUrl = Config.schema(Schema.Redacted(Schema.String.check(isDatabaseUrl)), "DATABASE_URL").pipe(
   Config.withDefault(Redacted.make("")),
 );
@@ -102,23 +110,23 @@ export const allowLocalTriggers = Config.Boolean("COOKOUT_ALLOW_LOCAL_TRIGGERS")
 /**
  * `COOKOUT_FRAME_ANCESTORS`: the exact origins, space-separated, that may embed the board in a frame, such as a
  * self-hosted dashboard on a tailnet (Matt, 2026-12-13, board msg 13490, mattpocock/cookout#1207). Empty counts as
- * unset, and then no page may frame it. `cookout serve` refuses to start on a wildcard, a bare scheme, a path or a CSP
+ * unset, and then no page may frame it. `cookout board start` refuses to start on a wildcard, a bare scheme, a path or a CSP
  * keyword such as `'self'`.
  */
 export { frameAncestorsOf, frameAncestorsRule, frameAncestorsSetting } from "./lib/server/frame-ancestors.ts";
 
-/** `COOKOUT_DB`: the SQLite file `cookout serve` keeps its data in when `DATABASE_URL` is unset. */
+/** `COOKOUT_DB`: the SQLite file `cookout board start` keeps its data in when `DATABASE_URL` is unset. */
 export const databasePath = Config.String("COOKOUT_DB").pipe(Config.withDefault("cookout.db"));
 
 /**
- * `COOKOUT_ASSETS_DIR`: the folder `cookout serve` keeps attachments' bytes in, one file per attachment, named by its
+ * `COOKOUT_ASSETS_DIR`: the folder `cookout board start` keeps attachments' bytes in, one file per attachment, named by its
  * ID. Empty counts as unset, which is an `assets` folder beside `COOKOUT_DB`, so on Fly they stay on the `/data`
  * volume with the database.
  */
 export const assetsDirectory = Config.String("COOKOUT_ASSETS_DIR").pipe(Config.withDefault(""));
 
 /**
- * `COOKOUT_ASSET_STORE`: where `cookout serve` keeps attachments' bytes, `disk` (in `COOKOUT_ASSETS_DIR`) or `s3` (in
+ * `COOKOUT_ASSET_STORE`: where `cookout board start` keeps attachments' bytes, `disk` (in `COOKOUT_ASSETS_DIR`) or `s3` (in
  * the S3-compatible bucket the `COOKOUT_S3_*` settings name). Empty counts as unset, which is `disk`, so the live
  * board on Fly keeps them on its volume (Matt, 2026-11-24, mattpocock/cookout#375). Anything else, serve refuses to
  * start.
@@ -127,7 +135,7 @@ export const assetStoreKind = Config.schema(Schema.Literals(["", "disk", "s3"]),
   Config.withDefault(""),
 );
 
-/** Why `cookout serve` refused `COOKOUT_ASSET_STORE`. */
+/** Why `cookout board start` refused `COOKOUT_ASSET_STORE`. */
 export const assetStoreRule = "COOKOUT_ASSET_STORE must be disk or s3, or empty for disk.";
 
 /**
@@ -245,22 +253,22 @@ export const xdgConfigHome = Config.String("XDG_CONFIG_HOME").pipe(Config.withDe
 /** `PATH`: `cookout runner register` keeps it, so a wake run finds the programs the registering session found. */
 export const pathVariable = Config.String("PATH").pipe(Config.withDefault(""));
 
-/** `COOKOUT_URL`: the server every CLI verb but `serve` talks to. Empty counts as unset. */
+/** `COOKOUT_URL`: the server every CLI verb but `board start` talks to. Empty counts as unset. */
 export const cookoutUrl = Config.String("COOKOUT_URL").pipe(Config.withDefault(""));
 
-/** `COOKOUT_TOKEN`: the bearer token every CLI verb but `serve` sends. Empty counts as unset. */
+/** `COOKOUT_TOKEN`: the bearer token every CLI verb but `board start` sends. Empty counts as unset. */
 export const cookoutToken = Config.String("COOKOUT_TOKEN").pipe(Config.withDefault(""));
 
 /**
  * `COOKOUT_AUTH`: `proxy` says a proxy adds the credential, as a cloud session's network proxy adds
- * `Authorization: Bearer`, so every CLI verb but `serve`, `join`, `login` and `logout` sends no token
+ * `Authorization: Bearer`, so every CLI verb but `board start`, `join`, `login` and `logout` sends no token
  * (mattpocock/cookout#340). Any other value is refused. Empty counts as unset.
  */
 export const cookoutAuth = Config.String("COOKOUT_AUTH").pipe(Config.withDefault(""));
 
 /**
  * `COOKOUT_SESSION`: an agent session token, such as one `cookout join --print-env` printed, that every CLI verb but
- * `serve` sends ahead of everything inside a harness, and when `COOKOUT_TOKEN` is unset outside one
+ * `board start` sends ahead of everything inside a harness, and when `COOKOUT_TOKEN` is unset outside one
  * (mattpocock/cookout#150). Empty counts as unset.
  */
 export const cookoutSession = Config.String("COOKOUT_SESSION").pipe(Config.withDefault(""));
@@ -268,7 +276,7 @@ export const cookoutSession = Config.String("COOKOUT_SESSION").pipe(Config.withD
 export { isWakeRun, wakeRunVariable } from "./lib/server/wake-run.ts";
 
 /**
- * `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`: the proxy every CLI verb but `serve` sends `http://` and `https://`
+ * `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`: the proxy every CLI verb but `board start` sends `http://` and `https://`
  * requests through (`https://` falls back to `HTTP_PROXY`), and the hosts it reaches directly. Each lowercase name, as
  * curl reads it, comes first (mattpocock/cookout#156). Empty counts as unset.
  */

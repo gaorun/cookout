@@ -1,4 +1,4 @@
-# The cookout server: `cookout serve` on SQLite, with the database on the /data volume.
+# The cookout server: `cookout board start` on SQLite, with the database on the /data volume.
 # Build: docker build -t cookout .   Recipes: docs/verification.md ("Run it in Docker").
 
 FROM node:22-slim AS base
@@ -28,11 +28,11 @@ COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./
 # A fresh named volume copies this folder's owner, so the non-root user can write the database.
-# `cookout` on the PATH runs the console commands, such as `cookout admin login-link <name>`.
+# `cookout` on the PATH runs the console commands, such as `cookout board login-link <name>`.
 RUN mkdir -p /data && chown node:node /data && chmod +x dist/main.js && ln -s /app/dist/main.js /usr/local/bin/cookout
 VOLUME /data
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
   CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/v1/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["node", "dist/main.js", "serve"]
+CMD ["node", "dist/main.js", "board", "start"]

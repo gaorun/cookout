@@ -32,7 +32,7 @@ SERVICE=<service>
 curl -fsS "https://$SERVICE.onrender.com/v1/health"
 ```
 
-The service's **Logs** tab has the first boot's setup link, a JSON line `{"expiresAt", "setupLink"}`. For a fresh one, run [`cookout admin setup-link`](../reference/cli.md#cookout-admin-setup-link) in the service's **Shell** tab. Open the link, name yourself, and you are the admin, logged in to `https://<service>.onrender.com`.
+The service's **Logs** tab has the first boot's setup link, a JSON line `{"expiresAt", "setupLink"}`. For a fresh one, run [`cookout board setup-link`](../reference/cli.md#cookout-board-setup-link) in the service's **Shell** tab. Open the link, name yourself, and you are the admin, logged in to `https://<service>.onrender.com`.
 
 ## Deploy a newer version
 

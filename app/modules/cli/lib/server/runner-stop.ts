@@ -2,12 +2,13 @@ import { Array as Arr, Effect, FileSystem, Option } from "effect";
 import { Command, Flag } from "effect/cli";
 import type { Run, Stop } from "./runner-socket.ts";
 import type { Service, ServiceVerb } from "./runner-service.ts";
-import { runSteps, service } from "./runner-service.ts";
 import { runnerNotRunning, stopVia } from "./runner-socket.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Path } from "effect";
 import { answered } from "./output.ts";
+import { runSteps } from "./service-steps.ts";
+import { service } from "./runner-service.ts";
 
 type Needs = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
 
@@ -73,7 +74,7 @@ function stopOrRestart(asking: Asking): Effect.Effect<Stopped, CallFailure, Need
     if (Option.isNone(installed)) {
       return yield* withoutService(asking, found);
     }
-    yield* runSteps(installed.value.control[verb]);
+    yield* runSteps({ name: "runner", steps: installed.value.control[verb] });
     return { now, runner: outcomeOf(verb), runs: Option.getOrElse(found, Arr.empty) };
   });
 }

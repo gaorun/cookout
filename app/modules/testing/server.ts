@@ -5,9 +5,9 @@
  * admin made with no Identity token and logged in by a session from a login link (`adminSession`, and
  * `adminLogsInAgain` for a fresh one after the clock has moved past its expiry), and identities seeded through `Storage`, both storage
  * Layers on fresh stores, a store that is unusable). `assetStoreLayers` are the asset store Layers on fresh stores, S3 on
- * a fresh bucket in the `s3` project's throwaway container, and `s3ServeSettings` puts `cookout serve` on one. `freshSqliteQueryPlans` and `freshPostgresQueryPlans` run work on a fresh
+ * a fresh bucket in the `s3` project's throwaway container, and `s3ServeSettings` puts `cookout board start` on one. `freshSqliteQueryPlans` and `freshPostgresQueryPlans` run work on a fresh
  * SQLite or Postgres store and return the query plan of each statement it ran. It runs `cookout`
- * command lines in the test's own process, `serve` included, with their
+ * command lines in the test's own process, `board start` included, with their
  * output captured, and runs the `cookout` binary as a process only where a
  * test is about the process itself, since each spawn costs a cold start. That process, and the fake wake command's,
  * is a bundle the `server` project's global setup builds from the current source once per test run (#1158), not the package's `dist/`, which a run can't tell is current, nor the web tests' server bundle, which the two projects' setups would race to build, nor only on CI, which would let a local run and a CI run differ;
@@ -20,7 +20,7 @@
  * `cliLogIn` runs `cookout login` and approves its code as a given person, and
  * `freshStateFolder`, `agentSessionStateFiles` and `writeAgentSessionStates` make and
  * read a CLI session's agent session state folder. `builtWebFolder` stands in for
- * the Vite build that `cookout serve` serves at `/`. A test cookout comes
+ * the Vite build that `cookout board start` serves at `/`. A test cookout comes
  * with its own webhook fake, `webhook`, for a command to deliver its calls to,
  * and `pendingDeliveries` reads the deliveries its storage holds as pending. `restartServerAfter` stops the server,
  * runs an effect while it is down (moving the `TestClock` on, say) and boots it again on the same storage;

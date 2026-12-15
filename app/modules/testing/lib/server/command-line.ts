@@ -195,7 +195,7 @@ function startUntil<Line>(
 
 function serveCommandLine(options: ServeOptions): Omit<CommandLine, "console"> {
   const { database, env = {}, port = ANY_FREE_PORT, ...web } = options;
-  const listen = ["serve", "--port", String(port), "--host", "127.0.0.1"];
+  const listen = ["board", "start", "--port", String(port), "--host", "127.0.0.1"];
   const db = Option.match(Option.fromNullishOr(database), { onNone: () => [], onSome: (path) => ["--db", path] });
   const args = [...listen, ...db];
   const program = exitCodeAfter(runCommandLine(args, { storage: storageLayer, ...web }));
@@ -208,7 +208,7 @@ function runAdmin({
   env = {},
 }: Pick<ServeOptions, "database" | "env"> & Pick<Invocation, "args">): Effect.Effect<CliResult, never, Needs> {
   const db = Option.match(Option.fromNullishOr(database), { onNone: () => [], onSome: (path) => ["--db", path] });
-  const program = exitCodeAfter(runCommandLine(["admin", ...args, ...db], { storage: storageLayer }));
+  const program = exitCodeAfter(runCommandLine(["board", ...args, ...db], { storage: storageLayer }));
   return captured({ env: { COOKOUT_SECRETS_KEY: testSecretsKey, ...env }, program });
 }
 

@@ -270,7 +270,7 @@ Concepts: [Session](../learn.md#session), [Login request](../learn.md#login-requ
 
 #### `redeemSetupLink`
 
-`redeemSetupLink(request)`, `POST /v1/setup-links/redeem`, no token: redeems the [Setup link](../../GLOSSARY.md#setup-link) `cookout serve` printed into the first admin, named as sent, with a web session set as the session cookie. A used, expired, replaced or unknown link, or one sent once an admin exists, is 404 `setup_link_not_found`; a taken name is 409 `identity_exists`.
+`redeemSetupLink(request)`, `POST /v1/setup-links/redeem`, no token: redeems the [Setup link](../../GLOSSARY.md#setup-link) `cookout board start` printed into the first admin, named as sent, with a web session set as the session cookie. A used, expired, replaced or unknown link, or one sent once an admin exists, is 404 `setup_link_not_found`; a taken name is 409 `identity_exists`.
 
 ### Channels
 

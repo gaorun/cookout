@@ -25,7 +25,7 @@ Keep the file with the volume. Without a key, or with one that isn't 32 bytes, t
 
 ## Build and run the image
 
-The [Dockerfile](../../Dockerfile) builds the cookout and runs [`cookout serve`](../reference/cli.md#cookout-serve) as the non-root `node` user, on port 8080, with the database at `/data/cookout.db` on a volume. Build it and start it on the named volume `cookout-data`:
+The [Dockerfile](../../Dockerfile) builds the cookout and runs [`cookout board start`](../reference/cli.md#cookout-board-start) as the non-root `node` user, on port 8080, with the database at `/data/cookout.db` on a volume. Build it and start it on the named volume `cookout-data`:
 
 ```sh
 docker build -t cookout .
@@ -51,10 +51,10 @@ docker inspect cookout --format '{{.Config.User}}'
 Print a setup link from the container's own store:
 
 ```sh
-docker exec cookout cookout admin setup-link
+docker exec cookout cookout board setup-link
 ```
 
-It prints `{"expiresAt", "setupLink"}` ([`cookout admin setup-link`](../reference/cli.md#cookout-admin-setup-link)), a link at `http://localhost:8080`, good for 24 hours. Open it in a browser, name yourself, and you are the admin, logged in. If you mapped another port, change the link's port to match.
+It prints `{"expiresAt", "setupLink"}` ([`cookout board setup-link`](../reference/cli.md#cookout-board-setup-link)), a link at `http://localhost:8080`, good for 24 hours. Open it in a browser, name yourself, and you are the admin, logged in. If you mapped another port, change the link's port to match.
 
 The first boot also prints a setup link in `docker logs cookout`, at the address the container listens on, `http://0.0.0.0:8080`. Open it at `localhost` instead.
 

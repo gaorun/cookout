@@ -149,7 +149,7 @@ export function postgresQueryPlans<Failure>(planning: {
  * in order under an advisory lock so two processes starting together apply
  * each once; a database newer than the list fails with "Upgrade cookout".
  * Every section is on Postgres, search included (a GIN index over each
- * message's words). `cookout serve` opens it when `DATABASE_URL` is set.
+ * message's words). `cookout board start` opens it when `DATABASE_URL` is set.
  * Secrets are sealed with `cipher`, as in `sqliteStorage`.
  * @param opening The database URL, kept redacted, and the cipher made from `COOKOUT_SECRETS_KEY`.
  * @returns The store, failing with `StorageUnavailable` if it can't be opened.
@@ -168,7 +168,7 @@ export function postgresStorage(opening: {
 export const memoryStorage: Layer.Layer<Storage> = Layer.effect(Storage, openMemoryStore);
 
 /**
- * Which store `cookout serve` keeps its data in: the Postgres database at a URL, kept redacted, or else the SQLite
+ * Which store `cookout board start` keeps its data in: the Postgres database at a URL, kept redacted, or else the SQLite
  * file at a path.
  */
 export type StorageSetting =
