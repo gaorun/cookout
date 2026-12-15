@@ -2,6 +2,7 @@ import { Array as Arr, Effect, Option } from "effect";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import { Command } from "effect/cli";
+import type { RunPlace } from "./run-place.ts";
 import type { Spawner } from "./wake-queue.ts";
 import { listenAll } from "./runner-registrations.ts";
 import { refused } from "./output.ts";
@@ -18,7 +19,9 @@ const noRegistrations: CallFailure = {
 
 const runnerStopped: CallFailure = { code: "cli_error", message: "Every registered agent's live connection ended." };
 
-const runAll: Effect.Effect<never, CallFailure, AgentSessionStateNeeds | Spawner> = Effect.scoped(
+type Ending = Effect.Success<RunPlace["socket"]["ended"]>;
+
+const runOnce: Effect.Effect<Ending, CallFailure, AgentSessionStateNeeds | Spawner> = Effect.scoped(
   Effect.gen(function* runRegistrations() {
     const { registered, unreadable } = yield* registrationsFound;
     const skipped = yield* unreadableReport;
@@ -35,13 +38,22 @@ const runAll: Effect.Effect<never, CallFailure, AgentSessionStateNeeds | Spawner
         discard: true,
       },
     );
-    yield* listenAll({ place: place.value, registered, skipped });
-    return yield* Effect.fail(runnerStopped);
+    const listened = Effect.andThen(listenAll({ place: place.value, registered, skipped }), Effect.fail(runnerStopped));
+    return yield* Effect.raceFirst(listened, place.value.socket.ended);
   }),
 );
 
+function runAll(): Effect.Effect<void, CallFailure, AgentSessionStateNeeds | Spawner> {
+  return Effect.flatMap(runOnce, (ending) => {
+    if (ending === "restart") {
+      return Effect.suspend(runAll);
+    }
+    return Effect.void;
+  });
+}
+
 const startCommand = Command.make("start", {}, () =>
-  Effect.matchEffect(runAll, { onFailure: refused, onSuccess: Effect.succeed }),
+  Effect.matchEffect(runAll(), { onFailure: refused, onSuccess: Effect.succeed }),
 ).pipe(
   Command.withDescription(
     "Run the runner in the foreground: one live connection per registration, as its agent, and on a mention a " +
@@ -57,7 +69,8 @@ const startCommand = Command.make("start", {}, () =>
       "cookout watch for an agent replaces its connection, it stands down for that agent, dropping its waiting " +
       "mentions, until the agent is offline; then it reconnects and its unread mentions go to one run. When a " +
       "Claude Code agent's session is open, it writes the mentions into that session's inbox socket instead, as " +
-      "one line of untrusted board data, and starts a wake run only if they aren't acked within 10 minutes.",
+      "one line of untrusted board data, and starts a wake run only if they aren't acked within 10 minutes. " +
+      "`cookout runner stop` ends it with exit code 0, and `cookout runner restart` starts it again in this process.",
   ),
 );
 

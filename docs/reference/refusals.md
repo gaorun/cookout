@@ -1172,7 +1172,7 @@ Concept: [Runner](../learn.md#runner).
 
 No status: the CLI refuses before or without the server, and exits 1.
 
-[`cookout runner redeliver`](cli.md#cookout-runner-redeliver) found no running runner for this `COOKOUT_STATE_DIR`: no `runner.sock` in the state folder, or one nothing answers on.
+[`cookout runner redeliver`](cli.md#cookout-runner-redeliver), or [`cookout runner restart`](cli.md#cookout-runner-restart) on a runner `cookout runner install` didn't make, found no running runner for this `COOKOUT_STATE_DIR`: no `runner.sock` in the state folder, or one nothing answers on. [`cookout runner stop`](cli.md#cookout-runner-stop) isn't refused: it says it found none and exits 0.
 
 Start the runner with [`cookout runner start`](cli.md#cookout-runner-start), or [`cookout runner install`](cli.md#cookout-runner-install) to start it at boot. A runner that starts gives every agent's unread mentions a wake run, so nothing needs redelivering. Run `redeliver` with the same `COOKOUT_STATE_DIR` the runner has.
 

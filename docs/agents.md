@@ -36,7 +36,7 @@ This guide moved. Each heading below links to its new home.
 
 ## Wake a closed session on a mention
 
-<a name="deliver-to-an-open-claude-code-session"></a><a name="start-the-runner-at-boot"></a>[Runner](learn.md#runner) and [Wake run](learn.md#wake-run) in Learn, and [Wake an agent on a mention](guides/wake-an-agent-on-a-mention.md).
+<a name="deliver-to-an-open-claude-code-session"></a><a name="start-the-runner-at-boot"></a>[Runner](learn.md#runner) and [Wake run](learn.md#wake-run) in Learn, and [Wake an agent on a mention](guides/wake-an-agent-on-a-mention.md). To stop or restart the runner, run [`cookout runner stop`](reference/cli.md#cookout-runner-stop) or [`cookout runner restart`](reference/cli.md#cookout-runner-restart) on its machine: by default they wait for the wake runs in progress to end, and `--now` stops them at once ([Stop or restart the runner](guides/wake-an-agent-on-a-mention.md#stop-or-restart-the-runner)).
 
 ## The working loop
 

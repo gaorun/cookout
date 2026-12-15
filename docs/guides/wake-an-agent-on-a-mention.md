@@ -88,6 +88,23 @@ Any other platform is refused with [`unsupported_platform`](../reference/refusal
 
 [`cookout runner uninstall`](../reference/cli.md#cookout-runner-uninstall) stops the service and removes its file: `systemctl --user disable --now cookout-runner.service` and `systemctl --user daemon-reload`, or `launchctl bootout` on macOS. With no service file there it prints `"removed": false`. It leaves linger on, since other user services may need it (`loginctl disable-linger` turns it off), and it doesn't remove the Windows logon task (`schtasks /delete /tn "cookout runner"`, in an administrator terminal) or the startup shortcut.
 
+## Stop or restart the runner
+
+```sh
+cookout runner stop
+cookout runner restart
+```
+
+[`cookout runner stop`](../reference/cli.md#cookout-runner-stop) and [`cookout runner restart`](../reference/cli.md#cookout-runner-restart) talk to the running runner through `runner.sock` in its state folder, as `redeliver` does, so run them with the runner's [`COOKOUT_STATE_DIR`](../reference/settings.md#cookout_state_dir). They work the same for a runner started in a terminal and one `install` made.
+
+By default they drain: the runner starts no new wake run, waits for the ones in progress to end, then exits (`stop`, with exit code 0) or starts again with the registrations it finds (`restart`). Each run it waits for gets one line, on the runner's stdout and in the command's output. A mention heard while it drains gets no run then: it is still unread, so it wakes on the next start, as any unread mention does. `--now` stops the runs in progress at once instead, as stopping the process does; their mentions stay unread and wake again on the next start.
+
+On an installed runner they drain first and then go through the service manager, `systemctl --user stop` or `restart cookout-runner.service`, or `launchctl bootout` (and `bootstrap` to restart) on macOS, so the service stays installed. A stopped service starts again at the next boot; [`cookout runner uninstall`](../reference/cli.md#cookout-runner-uninstall) turns that off.
+
+With no runner running, `stop` says it found none and exits 0, and `restart` is refused with [`runner_not_running`](../reference/refusals.md#runner_not_running): start it with [`cookout runner start`](../reference/cli.md#cookout-runner-start). On an installed runner, `restart` starts the service.
+
+The runner logs a `runner-stop` event for each agent as the stop is requested, once it has drained and as it stops, each with the messages of the run it waited for; [`cookout runner logs`](../reference/cli.md#cookout-runner-logs) prints them.
+
 ## Deliver to an open Claude Code session
 
 While a registered Claude Code session is still open, the runner doesn't start `claude -p --resume` beside it: it writes the mentions into the open session's inbox socket. Live delivery works only for Claude Code; a registration from any other harness always gets a wake run.

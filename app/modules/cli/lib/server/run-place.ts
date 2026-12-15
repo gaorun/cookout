@@ -1,23 +1,21 @@
 import { Effect, Option } from "effect";
 import type { FileSystem, Path, Scope } from "effect";
-import type { Redeliverers } from "./runner-redeliver.ts";
 import type { RunnerLog } from "./runner-log.ts";
-import { redeliveryIn } from "./runner-redeliver.ts";
+import type { RunnerSocket } from "./runner-socket.ts";
 import { runnerLog } from "./runner-log.ts";
+import { runnerSocketIn } from "./runner-socket.ts";
 import { stateFolderPath } from "./state-folder.ts";
 
 interface RunPlace {
   readonly log: RunnerLog;
-  readonly redeliverers: Redeliverers;
+  readonly socket: RunnerSocket;
   readonly stateFolder: string;
 }
 
 function placeIn(stateFolder: string): Effect.Effect<RunPlace, never, FileSystem.FileSystem | Path.Path | Scope.Scope> {
-  return Effect.zipWith(runnerLog(stateFolder), redeliveryIn(stateFolder), (log, redeliverers) => ({
-    log,
-    redeliverers,
-    stateFolder,
-  }));
+  return Effect.flatMap(runnerLog(stateFolder), (log) =>
+    Effect.map(runnerSocketIn({ log, stateFolder }), (socket) => ({ log, socket, stateFolder })),
+  );
 }
 
 const runPlace: Effect.Effect<
