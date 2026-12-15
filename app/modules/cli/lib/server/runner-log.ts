@@ -49,6 +49,7 @@ const RunnerEventSchema = Schema.Struct({
     "wake-run-start",
     "exit",
     "wake-failed",
+    "wake-run-memory-uncapped",
     "skip",
     "stand-down",
     "unregister",
