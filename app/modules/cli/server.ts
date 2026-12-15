@@ -59,7 +59,7 @@
  * `--version` prints `package.json`'s version, which the build inlines into the bundle (mattpocock/cookout#175).
  */
 import { CliError, Command } from "effect/cli";
-import { cookoutServer, serverCommands, serverSyntax } from "./lib/server/server-commands.ts";
+import { cookoutServer, serverCommands, serverSyntax, withUpdateNotice } from "./lib/server/server-commands.ts";
 import { jsonOutput, usageFailed, withJsonPresenter, withOutputFormat } from "./lib/server/output.ts";
 import { loginCommand, logoutCommand } from "./lib/server/login-commands.ts";
 
@@ -94,6 +94,7 @@ export const runCookout = (args: readonly string[], layers: ServeLayers) =>
     Command.withSubcommands([...serverCommands(layers), ...clientCommands]),
     Command.withGlobalFlags([jsonOutput]),
     (command) => Command.runWith(command, { version: packageJson.version })(args),
+    withUpdateNotice({ args, layers }),
     Effect.catchIf(CliError.isCliError, () => usageFailed),
     withJsonPresenter,
     onRunnerHost(layers.runnerHost),
