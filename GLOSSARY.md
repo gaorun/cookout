@@ -234,4 +234,4 @@ The signed HTTP request the cookout sends to a Webhook command's URL when it is 
 
 **Release track**:
 The release a board or CLI follows to update, `latest` or `next`. `latest` is each released version; `next` is a snapshot of each commit Release moves main to after its gate (Matt, 2026-12-15, board msg 14175, Q130 in thread 14149; [ADR 0197](docs/adr/0197-release-publishes-each-gated-main-commit-as-a-next-snapshot.md)).
-_Avoid_: channel, dist-tag (in prose and the UI; `next` and `latest` are npm dist-tags underneath, and Channel is already a term)
+_Avoid_ (for the track, in prose and the UI): channel, dist-tag. Code isn't linted for these, since `channel` is the Channel term's own word and `next` and `latest` are npm dist-tags underneath.
