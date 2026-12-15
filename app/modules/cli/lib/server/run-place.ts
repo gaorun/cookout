@@ -3,18 +3,18 @@ import type { FileSystem, Path, Scope } from "effect";
 import { memorySize, wakeRunMemory } from "../../../config/server.ts";
 import type { ChildProcessSpawner } from "effect/process";
 import { Flag } from "effect/cli";
-import type { Redeliverers } from "./runner-redeliver.ts";
 import type { RunnerLog } from "./runner-log.ts";
+import type { RunnerSocket } from "./runner-socket.ts";
 import type { WakeRunMemory } from "./wake-run-memory.ts";
-import { redeliveryIn } from "./runner-redeliver.ts";
 import { runnerLog } from "./runner-log.ts";
+import { runnerSocketIn } from "./runner-socket.ts";
 import { stateFolderPath } from "./state-folder.ts";
 import { wakeRunMemoryOf } from "./wake-run-memory.ts";
 
 interface RunPlace {
   readonly log: RunnerLog;
   readonly memory: WakeRunMemory;
-  readonly redeliverers: Redeliverers;
+  readonly socket: RunnerSocket;
   readonly stateFolder: string;
 }
 
@@ -32,9 +32,9 @@ function placeIn(cap: string) {
   return (stateFolder: string): Effect.Effect<RunPlace, never, PlaceNeeds> =>
     Effect.gen(function* openPlace() {
       const log = yield* runnerLog(stateFolder);
-      const redeliverers = yield* redeliveryIn(stateFolder);
+      const socket = yield* runnerSocketIn({ log, stateFolder });
       const memory = yield* wakeRunMemoryOf(cap);
-      return { log, memory, redeliverers, stateFolder };
+      return { log, memory, socket, stateFolder };
     });
 }
 

@@ -23,8 +23,11 @@ interface Step {
   readonly skipWhen?: Done;
 }
 
+type ServiceVerb = "restart" | "stop";
+
 interface Service {
   readonly afterRemove: readonly Step[];
+  readonly control: Readonly<Record<ServiceVerb, readonly Step[]>>;
   readonly file: string;
   readonly install: readonly Step[];
   readonly kind: HostKind;
@@ -106,6 +109,10 @@ function enableLinger(uid: number): Step {
 function systemdService({ folders, host, kind, settings }: Placed, path: Path.Path): Service {
   return {
     afterRemove: [must("systemctl", "--user", "daemon-reload")],
+    control: {
+      restart: [must("systemctl", "--user", "restart", UNIT)],
+      stop: [must("systemctl", "--user", "stop", UNIT)],
+    },
     file: path.join(folders.config, "systemd", "user", UNIT),
     install: [
       enableLinger(host.uid),
@@ -123,10 +130,12 @@ function launchdService({ folders, host, settings }: Placed, path: Path.Path): S
   const domain = `gui/${String(host.uid)}`;
   const file = path.join(folders.home, "Library", "LaunchAgents", `${LABEL}.plist`);
   const bootout: Step = { argv: ["launchctl", "bootout", `${domain}/${LABEL}`], mayFail: true };
+  const bootstrap = must("launchctl", "bootstrap", domain, file);
   return {
     afterRemove: [],
+    control: { restart: [bootout, bootstrap], stop: [bootout] },
     file,
-    install: [bootout, must("launchctl", "bootstrap", domain, file)],
+    install: [bootout, bootstrap],
     kind: "macos",
     settings,
     stop: [bootout],
@@ -286,4 +295,4 @@ const uninstall: Effect.Effect<Uninstalled, CallFailure, Needs> = Effect.gen(fun
   return { file: found.file, platform: found.kind, ran: [...stopped, ...reloaded], removed: true };
 });
 
-export { install, uninstall };
+export { type Service, type ServiceVerb, install, runSteps, service, uninstall };

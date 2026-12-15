@@ -25,6 +25,7 @@ interface FakeWakeSettings {
 }
 
 interface StartedRunner {
+  readonly exited: Effect.Effect<number>;
   readonly firstStderr: unknown;
   readonly stdoutNow: Effect.Effect<readonly unknown[]>;
   readonly stdoutLines: (count: number) => Effect.Effect<readonly unknown[]>;
@@ -94,6 +95,7 @@ function startRunnerWith({
     const firstStderr = yield* Deferred.await(first);
     const until = waitingOn(Queue.take(printed));
     return {
+      exited: Fiber.join(running),
       firstStderr,
       stderrLines: until(errored),
       stdoutLines: until(logged),

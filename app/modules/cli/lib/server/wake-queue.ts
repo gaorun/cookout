@@ -13,6 +13,7 @@ import {
   unreadAmong,
   withHeard,
   withHeld,
+  withInRun,
   withLeft,
   withRedelivered,
   withReleased,
@@ -42,6 +43,7 @@ interface Waking {
 interface WakeQueue {
   readonly catchUp: Effect.Effect<void, CallFailure>;
   readonly hear: (item: InboxItem) => Effect.Effect<void>;
+  readonly inRun: Effect.Effect<readonly MessageId[]>;
   readonly redeliver: Effect.Effect<number>;
   readonly standDown: Effect.Effect<void>;
   readonly stop: Effect.Effect<void>;
@@ -104,7 +106,7 @@ function runGiven(queued: Queued) {
         wakeRun({ items: given, place, refusedAsBusy: refusedAsBusy(registration), registration, settle }),
         change(doneRunning),
       );
-      yield* during.started;
+      yield* Effect.andThen(change(withInRun(given)), during.started);
       yield* Effect.onInterrupt(run, () => during.ended);
       const unread = yield* stillUnread(asAgent, given);
       yield* change(withRetried(unread));
@@ -268,6 +270,7 @@ function wakeQueue(waking: Waking): Effect.Effect<WakeQueue, never, Scope.Scope 
     return {
       catchUp: Effect.andThen(change(withReleased), Effect.flatMap(mentionsOf(waking.asAgent), hearAll)),
       hear: (item: InboxItem) => hearAll([item]),
+      inRun: Effect.map(Ref.get(state), ({ inRun }) => inRun),
       redeliver: Effect.gen(function* forgetRunCounts() {
         const mentions = yield* Effect.orElseSucceed(mentionsOf(waking.asAgent), Arr.empty);
         const count = yield* Ref.modify(state, withRedelivered(mentions));

@@ -39,6 +39,7 @@ const RunnerEventSchema = Schema.Struct({
   messages: Schema.optionalKey(Schema.Array(Schema.Int)),
   output: Schema.optionalKey(Schema.String),
   reason: Schema.optionalKey(Schema.String),
+  stage: Schema.optionalKey(Schema.Literals(["requested", "drained", "stopped"])),
   type: Schema.Literals([
     "runner-start",
     "connect",
@@ -54,6 +55,7 @@ const RunnerEventSchema = Schema.Struct({
     "stand-down",
     "unregister",
     "refusal",
+    "runner-stop",
   ]),
 });
 
