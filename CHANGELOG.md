@@ -1,5 +1,13 @@
 # @ai-hero/cookout
 
+## 0.23.7
+
+### Patch Changes
+
+- Work that landed without a changeset:
+  - Runner: cap each wake run's memory (8 GB by default) (#1255) (#1271)
+  - Release track: Release publishes each gated main commit as a next snapshot (#1260) (#1270)
+
 ## 0.23.6
 
 ### Patch Changes
