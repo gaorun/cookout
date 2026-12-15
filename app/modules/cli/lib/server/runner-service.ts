@@ -1,4 +1,4 @@
-import { installService, uninstallService } from "./user-service.ts";
+import { installService, serviceOf, uninstallService } from "./user-service.ts";
 import { Effect } from "effect";
 import type { ServiceKind } from "./user-service.ts";
 
@@ -23,5 +23,7 @@ const runnerService: ServiceKind = {
 
 const install = installService(runnerService);
 const uninstall = uninstallService(runnerService);
+const service = serviceOf(runnerService);
 
-export { install, uninstall };
+export { type Service, type ServiceVerb } from "./user-service.ts";
+export { install, service, uninstall };

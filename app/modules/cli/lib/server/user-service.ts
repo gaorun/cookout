@@ -30,8 +30,11 @@ interface ServiceKind {
   readonly unit: string;
 }
 
+type ServiceVerb = "restart" | "stop";
+
 interface Service {
   readonly afterRemove: readonly Step[];
+  readonly control: Readonly<Record<ServiceVerb, readonly Step[]>>;
   readonly file: string;
   readonly folders: readonly string[];
   readonly install: readonly Step[];
@@ -87,6 +90,10 @@ function systemdService({ folders, host, kind, made, mode, service, settings }: 
   const { unit } = service;
   return {
     afterRemove: [must("systemctl", "--user", "daemon-reload")],
+    control: {
+      restart: [must("systemctl", "--user", "restart", unit)],
+      stop: [must("systemctl", "--user", "stop", unit)],
+    },
     file: path.join(folders.config, "systemd", "user", unit),
     folders: made,
     install: [
@@ -107,11 +114,13 @@ function launchdService({ folders, host, made, mode, service, settings }: Placed
   const { label } = service;
   const file = path.join(folders.home, "Library", "LaunchAgents", `${label}.plist`);
   const bootout: Step = { argv: ["launchctl", "bootout", `${domain}/${label}`], mayFail: true };
+  const bootstrap = must("launchctl", "bootstrap", domain, file);
   return {
     afterRemove: [],
+    control: { restart: [bootout, bootstrap], stop: [bootout] },
     file,
     folders: made,
-    install: [bootout, must("launchctl", "bootstrap", domain, file)],
+    install: [bootout, bootstrap],
     kind: "macos",
     mode,
     settings,
@@ -227,4 +236,13 @@ function uninstallService(kind: ServiceKind): Effect.Effect<Uninstalled, CallFai
   });
 }
 
-export { type Installed, type ServiceKind, type Uninstalled, installService, uninstallService };
+export {
+  type Installed,
+  type Service,
+  type ServiceKind,
+  type ServiceVerb,
+  type Uninstalled,
+  installService,
+  serviceOf,
+  uninstallService,
+};

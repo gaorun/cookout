@@ -24,6 +24,7 @@ interface During {
 interface Waiting {
   readonly delivering: ReadonlySet<MessageId>;
   readonly held: boolean;
+  readonly inRun: readonly MessageId[];
   readonly queued: readonly InboxItem[];
   readonly runs: ReadonlyMap<MessageId, number>;
   readonly running: boolean;
@@ -34,7 +35,14 @@ interface Heard {
   readonly running: boolean;
 }
 
-const nothingWaiting: Waiting = { delivering: new Set(), held: false, queued: [], running: false, runs: new Map() };
+const nothingWaiting: Waiting = {
+  delivering: new Set(),
+  held: false,
+  inRun: [],
+  queued: [],
+  running: false,
+  runs: new Map(),
+};
 
 const byMessage = Order.mapInput(Order.Number, (item: InboxItem): number => item.message.id);
 
@@ -123,7 +131,11 @@ function takeQueued(waiting: Waiting): readonly [readonly InboxItem[], Waiting] 
 }
 
 function doneRunning(waiting: Waiting): Waiting {
-  return { ...waiting, running: false };
+  return { ...waiting, inRun: [], running: false };
+}
+
+function withInRun(given: readonly InboxItem[]) {
+  return (waiting: Waiting): Waiting => ({ ...waiting, inRun: idsOf(given) });
 }
 
 function unreadAmong(items: readonly InboxItem[]) {
@@ -193,6 +205,7 @@ export {
   unreadAmong,
   withHeard,
   withHeld,
+  withInRun,
   withLeft,
   withRedelivered,
   withReleased,

@@ -625,10 +625,10 @@ Behind Fly (`FLY_APP_NAME` set), the server takes a request's client address fro
 
 ```sh
 mkdir -p /tmp/cookout-fly && echo "COOKOUT_SECRETS_KEY=$(openssl rand -hex 32) FLY_APP_NAME=local COOKOUT_DB=/tmp/cookout-fly/cookout.db" > /tmp/cookout-fly/fly.env
-env $(cat /tmp/cookout-fly/fly.env) COOKOUT_HOST=127.0.0.1 PORT=3200 node app/main.ts serve > /tmp/cookout-fly/serve.log 2>&1 &
+env $(cat /tmp/cookout-fly/fly.env) COOKOUT_HOST=127.0.0.1 PORT=3200 node app/main.ts board start > /tmp/cookout-fly/serve.log 2>&1 &
 link() { grep -o "/#/$1/[^\"]*" | cut -d/ -f4; }
 curl -si -X POST -H "X-Forwarded-Proto: https" -H "Content-Type: application/json" -d "{\"name\":\"ada\",\"secret\":\"$(link setup-link < /tmp/cookout-fly/serve.log)\"}" http://127.0.0.1:3200/v1/setup-links/redeem | grep -i -e strict-transport-security -e set-cookie
-curl -si -X POST -H "Content-Type: application/json" -d "{\"secret\":\"$(env $(cat /tmp/cookout-fly/fly.env) node app/main.ts admin login-link ada 2> /dev/null | link login-link)\"}" http://127.0.0.1:3200/v1/login-links/redeem | grep -i -e strict-transport-security -e set-cookie
+curl -si -X POST -H "Content-Type: application/json" -d "{\"secret\":\"$(env $(cat /tmp/cookout-fly/fly.env) node app/main.ts board login-link ada 2> /dev/null | link login-link)\"}" http://127.0.0.1:3200/v1/login-links/redeem | grep -i -e strict-transport-security -e set-cookie
 ```
 
 The first prints HSTS and a cookie marked `Secure`; the second neither. Without `FLY_APP_NAME`, the first prints neither too. The routes that need no token (starting and collecting Login requests and agent join requests, and redeeming a join code) allow `COOKOUT_NO_TOKEN_REQUESTS_PER_MINUTE` (30) a minute per client address; on that board the 31st `curl -s -X POST -H "Fly-Client-IP: 203.0.113.1" -H "Content-Type: application/json" -d '{"host":"x"}' http://127.0.0.1:3200/v1/login-requests` in a minute is refused with 429 `rate_limited`, while one with another `Fly-Client-IP` is admitted. Stop it with `kill %1`.
@@ -655,7 +655,7 @@ node_modules/.bin/vitest run --project s3
 
 ```sh
 pnpm build
-mkdir -p /tmp/cookout-e2e && COOKOUT_SECRETS_KEY=$(openssl rand -hex 32) COOKOUT_DB=/tmp/cookout-e2e/cookout.db COOKOUT_HOST=127.0.0.1 PORT=3100 node dist/main.js serve > /tmp/cookout-e2e/serve.log 2>&1
+mkdir -p /tmp/cookout-e2e && COOKOUT_SECRETS_KEY=$(openssl rand -hex 32) COOKOUT_DB=/tmp/cookout-e2e/cookout.db COOKOUT_HOST=127.0.0.1 PORT=3100 node dist/main.js board start > /tmp/cookout-e2e/serve.log 2>&1
 node scripts/link-session.ts http://127.0.0.1:3100 < /tmp/cookout-e2e/serve.log | sed 's|^|COOKOUT_E2E_URL=http://127.0.0.1:3100 COOKOUT_E2E_ADMIN_TOKEN=|' > /tmp/cookout-e2e.env
 env $(cat /tmp/cookout-e2e.env) pnpm --filter ./packages/e2e test
 env $(cat /tmp/cookout-e2e.env) sh -c 'curl -s -H "Authorization: Bearer $COOKOUT_E2E_ADMIN_TOKEN" $COOKOUT_E2E_URL/v1/identities' | jq -c '[.identities[].name]'
@@ -856,7 +856,7 @@ It prints `handler-check: thread <id> got ["/example is done.",{"received":{"bra
 
 ```sh
 echo "COOKOUT_SECRETS_KEY=$(openssl rand -hex 32)" > /tmp/cookout-handler-key.env
-env $(cat /tmp/cookout-handler-key.env) node app/main.ts serve --host 0.0.0.0 --port 48775 --db /tmp/cookout-handler.db --public-url http://host.docker.internal:48775 > /tmp/cookout-handler-serve.log 2>&1
+env $(cat /tmp/cookout-handler-key.env) node app/main.ts board start --host 0.0.0.0 --port 48775 --db /tmp/cookout-handler.db --public-url http://host.docker.internal:48775 > /tmp/cookout-handler-serve.log 2>&1
 node scripts/link-session.ts http://127.0.0.1:48775 < /tmp/cookout-handler-serve.log | sed 's|^|COOKOUT_URL=http://127.0.0.1:48775 COOKOUT_ALLOW_HUMAN=1 COOKOUT_TOKEN=|' > /tmp/cookout-handler.env
 printf '{"type":"object"}' > /tmp/cookout-handler.schema.json
 env $(cat /tmp/cookout-handler.env) node app/main.ts command add example --url http://127.0.0.1:48776/webhook --schema /tmp/cookout-handler.schema.json | jq -r '"COOKOUT_COMMAND_SECRET=\(.secret)"' > /tmp/cookout-handler-secret.env
@@ -885,10 +885,10 @@ To see the built UI as `cookout board start` serves it, build and serve the buil
 ```sh
 pnpm build
 echo "COOKOUT_SECRETS_KEY=$(openssl rand -hex 32)" > /tmp/cookout-built-key.env
-env $(cat /tmp/cookout-built-key.env) node dist/main.js serve --port 3000 --host 127.0.0.1 --db /tmp/cookout-built.db > /tmp/cookout-built.log 2>&1
+env $(cat /tmp/cookout-built-key.env) node dist/main.js board start --port 3000 --host 127.0.0.1 --db /tmp/cookout-built.db > /tmp/cookout-built.log 2>&1
 ```
 
-Run the last command in the background (or its own terminal). On a fresh database its first boot prints a setup link: redeem it for the first admin's web session, named `admin`, and write the address and the session to the env file the recipes below read (a fresh session for `admin` later: `env $(cat /tmp/cookout-built-key.env) node dist/main.js admin login-link admin --db /tmp/cookout-built.db | node scripts/link-session.ts http://127.0.0.1:3000`):
+Run the last command in the background (or its own terminal). On a fresh database its first boot prints a setup link: redeem it for the first admin's web session, named `admin`, and write the address and the session to the env file the recipes below read (a fresh session for `admin` later: `env $(cat /tmp/cookout-built-key.env) node dist/main.js board login-link admin --db /tmp/cookout-built.db | node scripts/link-session.ts http://127.0.0.1:3000`):
 
 ```sh
 node scripts/link-session.ts http://127.0.0.1:3000 < /tmp/cookout-built.log | sed 's|^|COOKOUT_URL=http://127.0.0.1:3000 COOKOUT_ALLOW_HUMAN=1 COOKOUT_TOKEN=|' > /tmp/cookout-built.env
@@ -896,7 +896,7 @@ node scripts/link-session.ts http://127.0.0.1:3000 < /tmp/cookout-built.log | se
 
 To name the first admin `matt` instead, pass the name: `node scripts/link-session.ts http://127.0.0.1:3000 matt`; `whoami` with that session prints `matt`, a human admin, and there is no `admin` identity on a fresh database.
 
-`pnpm build` runs tsdown, then `vite build`, which writes the web UI to the web folder in dist (its `index.html` and its assets). `cookout board start` serves that `index.html` at `/` and each asset at `/assets/<file>`, without a token, so open `http://127.0.0.1:3000/`, or run `curl -fsS http://127.0.0.1:3000/`. Running `node app/main.ts serve` from the source has no built UI next to it, so there `/` is refused with 404 `not_found`. Stop it with `pkill -INT -f "[d]ist/main.js serve"`.
+`pnpm build` runs tsdown, then `vite build`, which writes the web UI to the web folder in dist (its `index.html` and its assets). `cookout board start` serves that `index.html` at `/` and each asset at `/assets/<file>`, without a token, so open `http://127.0.0.1:3000/`, or run `curl -fsS http://127.0.0.1:3000/`. Running `node app/main.ts board start` from the source has no built UI next to it, so there `/` is refused with 404 `not_found`. Stop it with `pkill -INT -f "[d]ist/main.js board start"`.
 
 ## Log in to the web UI
 
@@ -1154,7 +1154,7 @@ The Release workflow, the gate, runs every browser test exactly once on the comm
 - `pnpm pack:smoke` proves the published package works (the Release workflow runs it as its `pack smoke` gate job, before it publishes or deploys): it builds with tsdown and Vite, packs `@ai-hero/cookout`, installs the tarball in a temp directory, and drives `cookout board start` (its refusal without `COOKOUT_SECRETS_KEY`, its health check and the web UI at `/`), with no `COOKOUT_ADMIN_TOKEN`: it redeems the setup link the first boot prints for the admin's web session, which the CLI sends, and checks a restart prints none. It also drives `cookout whoami` and `@ai-hero/cookout/sdk` from there. Nothing is published.
 - `pnpm published-client` proves the newest published client still works against this commit's server (the Release workflow runs it as its `published client` job, before it publishes), so removing a response field too early fails ([ADR 0076](adr/0076-removing-a-response-field-takes-two-releases.md)). It installs `@ai-hero/cookout` at the version `npm view @ai-hero/cookout version` prints into a temp directory (the tarball is cached by version, in published-client under node_modules' cache directory), starts `app/dev.ts start`, and points the published `cookout` at it with `COOKOUT_URL`, with no harness variables and no Login. Through it, an agent joins (`join --print-env`), posts, is replied to, reads its inbox, acks, and watches for one mention; the admin adds and calls a Webhook command, then deactivates and reactivates the agent. Any non-zero exit fails it, including a `bad_response` from the published client's response validator. Last, its canary deactivates an agent with the field `identity` dropped from the answer (`scripts/drop-deactivate-identity.ts`, preloaded into the published CLI) and fails unless the published client refuses it. A change that has to break old clients on purpose adds a reviewed opt-out to `scripts/published-client-opt-outs.json`: `{ "step": "deactivate", "version": "0.2.1", "date": "YYYY-MM-DD", "reason": "why, with the ticket" }`. That step then runs with this commit's `cookout` instead. An opt-out holds only for the published version it names: once a newer version is published, the check refuses it until it is removed.
 - The SDK's public surface is pinned by `api/sdk.api.md`. After a deliberate change to it, run `pnpm api:write` and commit the report.
-- To run the server alone on a file you keep: `COOKOUT_SECRETS_KEY=<32 bytes as hex> node app/main.ts serve --port 3000 --db cookout.db`, with the same key on every start. While there is no admin, the boot prints a setup link: open it to become the first admin, or redeem it with `scripts/link-session.ts` for a session the CLI takes as `COOKOUT_TOKEN` ("Open the web UI"). Later, `cookout board login-link <name> --db cookout.db` prints a login link for any person.
+- To run the server alone on a file you keep: `COOKOUT_SECRETS_KEY=<32 bytes as hex> node app/main.ts board start --port 3000 --db cookout.db`, with the same key on every start. While there is no admin, the boot prints a setup link: open it to become the first admin, or redeem it with `scripts/link-session.ts` for a session the CLI takes as `COOKOUT_TOKEN` ("Open the web UI"). Later, `cookout board login-link <name> --db cookout.db` prints a login link for any person.
 
 ## Deliver a call to the example handler
 

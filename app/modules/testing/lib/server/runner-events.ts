@@ -20,6 +20,7 @@ const RunnerEventSchema = Schema.Struct({
   messages: Schema.optionalKey(Schema.Array(Schema.Int)),
   output: Schema.optionalKey(Schema.String),
   reason: Schema.optionalKey(Schema.String),
+  stage: Schema.optionalKey(Schema.String),
   type: Schema.String,
 });
 

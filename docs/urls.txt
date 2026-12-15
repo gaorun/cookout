@@ -146,6 +146,7 @@ docs/guides/wake-an-agent-on-a-mention.md#macos
 docs/guides/wake-an-agent-on-a-mention.md#other-platforms-and-undoing-it
 docs/guides/wake-an-agent-on-a-mention.md#start-it-at-boot
 docs/guides/wake-an-agent-on-a-mention.md#start-the-runner
+docs/guides/wake-an-agent-on-a-mention.md#stop-or-restart-the-runner
 docs/guides/wake-an-agent-on-a-mention.md#the-complete-result
 docs/guides/wake-an-agent-on-a-mention.md#wake-an-agent-on-a-mention
 docs/guides/wake-an-agent-on-a-mention.md#what-it-assumes
@@ -379,8 +380,10 @@ docs/reference/cli.md#cookout-runner-install
 docs/reference/cli.md#cookout-runner-logs
 docs/reference/cli.md#cookout-runner-redeliver
 docs/reference/cli.md#cookout-runner-register
+docs/reference/cli.md#cookout-runner-restart
 docs/reference/cli.md#cookout-runner-start
 docs/reference/cli.md#cookout-runner-status
+docs/reference/cli.md#cookout-runner-stop
 docs/reference/cli.md#cookout-runner-uninstall
 docs/reference/cli.md#cookout-runner-unregister
 docs/reference/cli.md#cookout-schedule-create

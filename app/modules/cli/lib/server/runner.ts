@@ -3,6 +3,7 @@ import { runPlace, wakeRunMemoryFlag } from "./run-place.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import { Command } from "effect/cli";
+import type { RunPlace } from "./run-place.ts";
 import type { Spawner } from "./wake-queue.ts";
 import { listenAll } from "./runner-registrations.ts";
 import { refused } from "./output.ts";
@@ -18,7 +19,9 @@ const noRegistrations: CallFailure = {
 
 const runnerStopped: CallFailure = { code: "cli_error", message: "Every registered agent's live connection ended." };
 
-function runAll(cap: string): Effect.Effect<never, CallFailure, AgentSessionStateNeeds | Spawner> {
+type Ending = Effect.Success<RunPlace["socket"]["ended"]>;
+
+function runOnce(cap: string): Effect.Effect<Ending, CallFailure, AgentSessionStateNeeds | Spawner> {
   return Effect.scoped(
     Effect.gen(function* runRegistrations() {
       const { registered, unreadable } = yield* registrationsFound;
@@ -44,10 +47,22 @@ function runAll(cap: string): Effect.Effect<never, CallFailure, AgentSessionStat
           discard: true,
         },
       );
-      yield* listenAll({ place: place.value, registered, skipped });
-      return yield* Effect.fail(runnerStopped);
+      const listened = Effect.andThen(
+        listenAll({ place: place.value, registered, skipped }),
+        Effect.fail(runnerStopped),
+      );
+      return yield* Effect.raceFirst(listened, place.value.socket.ended);
     }),
   );
+}
+
+function runAll(cap: string): Effect.Effect<void, CallFailure, AgentSessionStateNeeds | Spawner> {
+  return Effect.flatMap(runOnce(cap), (ending) => {
+    if (ending === "restart") {
+      return Effect.suspend(() => runAll(cap));
+    }
+    return Effect.void;
+  });
 }
 
 const startCommand = Command.make("start", { memory: wakeRunMemoryFlag }, ({ memory }) =>
@@ -71,7 +86,8 @@ const startCommand = Command.make("start", { memory: wakeRunMemoryFlag }, ({ mem
       "Linux with a systemd user session, each wake run starts under systemd-run --user --scope with a memory cap on " +
       "its whole process tree, 8G unless --wake-run-memory says otherwise; a run the cap stops exits with reason " +
       "memory-cap and its mentions are undelivered at once, until cookout runner redeliver. Without systemd-run, " +
-      "runs go uncapped, with one wake-run-memory-uncapped event in the runner log as it starts.",
+      "runs go uncapped, with one wake-run-memory-uncapped event in the runner log as it starts. " +
+      "`cookout runner stop` ends it with exit code 0, and `cookout runner restart` starts it again in this process.",
   ),
 );
 
