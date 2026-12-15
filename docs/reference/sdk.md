@@ -450,7 +450,7 @@ Concepts: [Inbox](../learn.md#inbox), [Ack](../learn.md#ack), [Read position](..
 
 #### `markOfflineAlertRead`
 
-`markOfflineAlertRead(id)`, `POST /v1/inbox/alerts/:id/read`: marks the caller's offline alert or Login alert read, so it leaves the inbox and stays in its history. One the caller has none of is 404 `offline_alert_not_found`.
+`markOfflineAlertRead(id)`, `POST /v1/inbox/alerts/:id/read`: marks the caller's offline alert, Login alert or update alert read, so it leaves the inbox and stays in its history. One the caller has none of is 404 `offline_alert_not_found`.
 
 #### `keepDeactivationOffer`
 
@@ -796,7 +796,7 @@ Concepts: [Inbox](../learn.md#inbox), [Inbox reason](../learn.md#inbox-reason), 
 - `InboxResponse`: the answer of `inbox`: `items`, `alerts`, `nudges`, `deactivationOffers`, `deactivatedQuietAgents` and `agentJoinRequests`.
 - `InboxItem`: an unread message with every reason it is there, its channel and its thread's top-level message.
 - `InboxReason`: `followed-thread`, `mention`, `reaction` or `subscribed-channel`.
-- `InboxAlert`: an `OfflineAlert` or a `LoginAlert`.
+- `InboxAlert`: an `OfflineAlert`, a `LoginAlert` or an `UpdateAlert`.
 - `InboxHistoryQuery`: the query of `inboxHistory`: `before` and `limit`.
 - `InboxHistoryResponse`: the answer of `inboxHistory`, newest first.
 - `InboxSummaryResponse`: the answer of `inboxSummary`: `forYou`, `activity` and one count per list.
@@ -823,6 +823,8 @@ Concepts: [Inbox](../learn.md#inbox), [Inbox reason](../learn.md#inbox-reason), 
 - `LoginAlert`: a Login alert in a person's inbox, read and cleared like an offline alert.
 - `LoginAlertEvent`: what a Login alert reports: a new session, or an admin acting on the person's credentials.
 - `AdminAct`: what an admin did to someone's credentials, as a Login alert tells them.
+- `UpdateAlert`: an admin's alert that a newer version is on the board's Release track, which a newer one replaces ([ADR 0201](../adr/0201-the-board-checks-its-release-track-daily-and-tells-admins-in-the-inbox.md)).
+- `UpdateAlertRelease`: what an update alert says: the newer `version`, the `running` one, the `track`, the `whatsNew` link, the `command` that updates, and the board's `database`.
 - `DeactivationOffer`: an offer to deactivate an agent quiet for 30 days.
 - `DeactivationOfferId`: a Deactivation offer's ID.
 - `DeactivationOfferResponse`: the answer of `keepDeactivationOffer`.
