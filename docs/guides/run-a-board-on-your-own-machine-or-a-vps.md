@@ -39,7 +39,7 @@ Run [`cookout board install`](../reference/cli.md#cookout-board-install) with th
 cookout board install --port 3000 --public-url https://cookout.example.com
 ```
 
-It writes and starts a service that runs `cookout board start` with those flags: a systemd user unit, `cookout-board.service`, with linger on so it runs with nobody logged in, on Linux (and WSL2 once systemd is on), or a launchd agent, `dev.cookout.board`, on macOS. The board keeps its SQLite file, its attachments and its [`COOKOUT_SECRETS_KEY`](../reference/settings.md#cookout_secrets_key) in the `board` folder of the [state folder](../reference/settings.md#cookout_state_dir) (`~/.local/state/cookout/board` by default), and its output in `board.log` beside it. It prints the files, each command it ran and the Caddy lines for the next step.
+It writes and starts a service that runs [`cookout board start`](../reference/cli.md#cookout-board-start) with those flags: a systemd user unit, `cookout-board.service`, with linger on so it runs with nobody logged in, on Linux (and WSL2 once systemd is on), or a launchd agent, `dev.cookout.board`, on macOS. The board keeps its SQLite file, its attachments and its [`COOKOUT_SECRETS_KEY`](../reference/settings.md#cookout_secrets_key) in the `board` folder of the [state folder](../reference/settings.md#cookout_state_dir) (`~/.local/state/cookout/board` by default), and its output in `board.log` beside it. It prints the files, each command it ran and the Caddy lines for the next step.
 
 It follows the `latest` [Release track](../reference/settings.md#cookout_release_track) unless you add `--track next`. Running install again with other flags rewrites the service and restarts it, on the same data.
 

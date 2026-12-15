@@ -1222,7 +1222,7 @@ Concept: [Runner](../learn.md#runner).
 
 No status: the CLI refuses before or without the server, and exits 1.
 
-[`cookout board install`](cli.md#cookout-board-install) found that your user can't write the folder `npm i -g` installs into (`lib/node_modules` under `npm prefix -g`), so updating the board there would need sudo. It writes and runs nothing else.
+[`cookout board install`](cli.md#cookout-board-install) found that your user can't write the folder `npm i -g` installs into (lib/node_modules under `npm prefix -g`), so updating the board there would need sudo. It writes and runs nothing else.
 
 Give npm a folder of your own and install the CLI into it: run `npm config set prefix ~/.npm-global`, add `~/.npm-global/bin` to your PATH, run `npm i -g @ai-hero/cookout` again, then run `cookout board install` again ([the guide](../guides/run-a-board-on-your-own-machine-or-a-vps.md#install-the-cli-into-your-own-folder)).
 
