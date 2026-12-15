@@ -3,7 +3,7 @@ import type { InboxItem, MessageId } from "../../../sdk/index.ts";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Effect } from "effect";
 import type { LiveDeliveryNeeds } from "./live-delivery-seam.ts";
-import type { WakeRunFailure } from "../../../presence/index.ts";
+import type { RunFailure } from "./wake-run-failure.ts";
 
 const RUNS_PER_MENTION = 2;
 const NONE = 0;
@@ -15,7 +15,7 @@ interface During {
   readonly started: Effect.Effect<void>;
   readonly ended: Effect.Effect<void>;
   readonly failed: (
-    failure: WakeRunFailure,
+    failure: RunFailure,
     given: readonly InboxItem[],
     undelivered: ReadonlySet<MessageId>,
   ) => Effect.Effect<void>;
@@ -99,6 +99,13 @@ function withRun(given: readonly InboxItem[]) {
 function forgetting(waiting: Waiting, items: readonly InboxItem[]): ReadonlyMap<MessageId, number> {
   const ids = new Set(idsOf(items));
   return new Map(Arr.filter([...waiting.runs], ([id]: readonly [MessageId, number]) => !ids.has(id)));
+}
+
+function withSpent(given: readonly InboxItem[]) {
+  return (waiting: Waiting): Waiting => {
+    const spent = Arr.map(idsOf(given), (id) => [id, RUNS_PER_MENTION] as const);
+    return { ...waiting, runs: new Map([...waiting.runs, ...spent]) };
+  };
 }
 
 function withRetried(unread: readonly InboxItem[]) {
@@ -204,4 +211,5 @@ export {
   withReleased,
   withRetried,
   withRun,
+  withSpent,
 };
