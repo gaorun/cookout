@@ -90,7 +90,7 @@ interface Started<Line> {
 const EXIT_SUCCESS = 0;
 const NO_ARGS: readonly string[] = [];
 const ANY_FREE_PORT = 0;
-const verbLayers: ServeLayers = { storage: Function.constant(memoryStorage) };
+const verbLayers: ServeLayers = { storage: Function.constant(memoryStorage), updateNotices: false };
 const isListening = Schema.is(Schema.Struct({ listening: Schema.String }));
 
 const commandLineServices: Layer.Layer<Needs> = Layer.merge(nodeServices, secretsTest);
@@ -130,7 +130,7 @@ function captured({ env, program }: Omit<CommandLine, "console">): Effect.Effect
   });
 }
 
-interface CookoutRun extends Invocation, Pick<ServeLayers, "runnerHost"> {
+interface CookoutRun extends Invocation, Pick<ServeLayers, "runnerHost" | "updateNotices"> {
   readonly stderrTerminal?: boolean;
   readonly stdoutTerminal?: boolean;
 }
@@ -138,14 +138,16 @@ interface CookoutRun extends Invocation, Pick<ServeLayers, "runnerHost"> {
 function runCookout({
   args,
   env,
+  updateNotices = false,
   runnerHost,
   stderrTerminal = false,
   stdoutTerminal = false,
 }: CookoutRun): Effect.Effect<CliResult, never, Needs> {
-  const layers = Option.match(Option.fromNullishOr(runnerHost), {
+  const onHost = Option.match(Option.fromNullishOr(runnerHost), {
     onNone: () => verbLayers,
     onSome: (host) => ({ ...verbLayers, runnerHost: host }),
   });
+  const layers = { ...onHost, updateNotices };
   const program = runCommandLine(args, layers).pipe(
     Effect.provideService(StderrTerminal, stderrTerminal),
     Effect.provideService(StdoutTerminal, stdoutTerminal),

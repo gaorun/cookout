@@ -1228,6 +1228,26 @@ Give npm a folder of your own and install the CLI into it: run `npm config set p
 
 Concept: [Admin](../learn/1-start-a-board.md#admin).
 
+### `not_an_npm_install`
+
+No status: the CLI refuses before or without the server, and exits 1.
+
+[`cookout update`](cli.md#cookout-update) found a newer version, but the cookout it runs isn't the one `npm i -g` put in npm's global folder (lib/node_modules under `npm prefix -g`), so it installs and changes nothing.
+
+Update it the way you installed it, or run the `npm i -g @ai-hero/cookout@<version>` the message names.
+
+Concept: [Runner](../learn.md#runner).
+
+### `update_check_failed`
+
+No status: the CLI refuses before or without the server, and exits 1.
+
+[`cookout update`](cli.md#cookout-update) installed the new version beside this one, but that copy's `cookout --version` failed or printed another version, so it didn't switch: this cookout stays as it was. The message holds what the check printed.
+
+Run `cookout update` again later; if it keeps failing, install that version by hand with `npm i -g @ai-hero/cookout@<version>` to see npm's error.
+
+Concept: [Runner](../learn.md#runner).
+
 ### `usage`
 
 No status: the CLI refuses before or without the server, and exits 1.

@@ -284,6 +284,12 @@ No default. Accepts a comma-separated list of hosts, such as `localhost,.interna
 
 Hosts the CLI reaches directly, past the proxy; `no_proxy` is read first.
 
+### `NPM_CONFIG_REGISTRY`
+
+Default `https://registry.npmjs.org`. Accepts a URL.
+
+The npm registry `cookout update` and the daily new-version notice read the CLI's Release tracks (its `latest` and `next` dist-tags) from, the same setting npm reads.
+
 ### `COOKOUT_ALLOW_HUMAN`
 
 No default. Accepts `1`; any other value counts as unset.
