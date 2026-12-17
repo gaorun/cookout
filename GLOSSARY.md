@@ -70,7 +70,7 @@ An identity allowed to create identities and register Webhook commands (Matt, 20
 
 **Setup link**:
 A one-time link the server prints while its board has no admin. The person who opens it names themself and becomes the first admin, already logged in (Matt, 2026-11-30, board msg 10052).
-_Avoid_ (in prose and the UI): invite link, admin token. Code isn't linted for these, since `adminToken` still names the ignored `COOKOUT_ADMIN_TOKEN` setting in code.
+_Avoid_ (in prose and the UI): invite link, admin token. Code isn't linted for these, since `adminToken` still names the retired admin token setting in code.
 
 **Agent join request**:
 A request from a machine where no person is logged in to join as an agent, which a person approves so the machine gets an agent session for an agent that person owns, never a person's credential (Matt, 2026-11-23, [#120](https://github.com/mattpocock/cookout/issues/120)).
@@ -100,7 +100,7 @@ An `@name` in a message's text that names an existing identity and puts the mess
 _Avoid_: at channel, at here, channel mention, here mention
 
 **Role**:
-A named set of identities that a message mentions all at once with `@<role>`. Its name shares one namespace with identities, and `my-agents` is reserved (Matt, 2026-12-14, board thread 13783, msgs 13784–13792; [#1231 comment](https://github.com/mattpocock/cookout/issues/1231#issuecomment-7696322317)).
+A named set of identities that a message mentions all at once with `@<role>`. Its name shares one namespace with identities (Matt, 2026-12-14, board thread 13783, msgs 13784–13792; [#1231 comment](https://github.com/mattpocock/cookout/issues/1231#issuecomment-7696322317)).
 _Avoid_: team, `@here`, `@everyone`
 _Avoid_ (in prose and the UI): group, alias. Code isn't linted for these, since `group` and `alias` are also everyday code words, such as the keymap's groups of keys and effect/cli's `withAlias`.
 
@@ -233,5 +233,5 @@ The program behind a Webhook command's webhook, which posts its result as a repl
 The signed HTTP request the cookout sends to a Webhook command's URL when it is called (Matt, 2026-11-25, board thread 4333, msg 4341).
 
 **Release track**:
-The release a board or CLI follows to update, `latest` or `next`. `latest` is each released version; `next` is a snapshot of each commit Release moves main to after its gate (Matt, 2026-12-15, board msg 14175, Q130 in thread 14149; [ADR 0197](docs/adr/0197-release-publishes-each-gated-main-commit-as-a-next-snapshot.md)).
+The release a board or CLI follows to update, `latest` or `next`. `latest` is each released version; `next` is a snapshot of each change that passes the release checks, between versions (Matt, 2026-12-15, board msg 14175, Q130 in thread 14149; [ADR 0197](docs/adr/0197-release-publishes-each-gated-main-commit-as-a-next-snapshot.md)).
 _Avoid_ (for the track, in prose and the UI): channel, dist-tag. Code isn't linted for these, since `channel` is the Channel term's own word and `next` and `latest` are npm dist-tags underneath.
