@@ -47,7 +47,7 @@ A decision that replaces another names it under **Supersedes**; the old one gets
 
 ## From a cloud worker
 
-A cloud worker files its own decisions as issues in mattpocock/cookout-decisions, like any other agent: the `gh issue create` above, labels `decision` and `repo/cookout`, in the format above. It links each one from its pull request's body (Matt, 2026-12-17, board msg 14634). If `gh` is refused there, it says so in its ticket's thread and stops rather than record the decision anywhere else.
+A cloud worker files its own decisions as issues in mattpocock/cookout-decisions, like any other agent: the `gh issue create` above, labelled "decision" and "repo/cookout", in the format above. It links each one from its pull request's body (Matt, 2026-12-17, board msg 14634). If `gh` is refused there, it says so in its ticket's thread and stops rather than record the decision anywhere else.
 
 ## In a pull request
 
